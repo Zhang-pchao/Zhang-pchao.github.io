@@ -264,7 +264,10 @@ const COPY = {
       overview: "Project overview",
       principle: "Scientific principle",
       installation: "Installation and first test",
-      runtimePlugin: "Installed use and pre-release fallback",
+      runtimeBuild: "Build the maintained PLUMED branch",
+      cudaBuild: "Build the optional CUDA library",
+      cudaBuildDocs: "CUDA build and device details",
+      waterExecution: "Apply these settings to both CVs in the 58-water case.",
       driverTest: "Evaluate a trajectory with plumed driver",
       regtest: "Open the regression-test input",
       actions: "Three CV Actions",
@@ -492,7 +495,10 @@ const COPY = {
       overview: "项目概览",
       principle: "科学原理",
       installation: "安装与首次测试",
-      runtimePlugin: "正式安装与预发布兼容路径",
+      runtimeBuild: "从维护分支构建 PLUMED",
+      cudaBuild: "构建可选 CUDA 库",
+      cudaBuildDocs: "CUDA 构建与设备设置",
+      waterExecution: "在 58 水案例中为两个 CV 设置后端和邻居列表。",
       driverTest: "使用 plumed driver 读取轨迹",
       regtest: "打开回归测试输入",
       actions: "三个 CV Action",
@@ -1512,11 +1518,19 @@ function ReactiveVoronoiPage({ copy, language }) {
             <h2>{copy.code.installation}</h2>
             <p>{localized(guide, "InstallText", language)}</p>
             <div className="tutorial-step">
-              <h3>{copy.code.runtimePlugin}</h3>
+              <h3>{copy.code.runtimeBuild}</h3>
               <pre><code>{guide.runtimeInstall}</code></pre>
             </div>
             <div className="tutorial-step">
+              <h3>{copy.code.cudaBuild}</h3>
+              <p>{localized(guide, "CudaInstallText", language)}</p>
+              <pre><code>{guide.cudaInstall}</code></pre>
+              <ExternalLink href={guide.cudaReadmeHref}>{copy.code.cudaBuildDocs}</ExternalLink>
+            </div>
+            <div className="tutorial-step">
               <h3>{copy.code.driverTest}</h3>
+              <p>{localized(guide, "DriverTestText", language)}</p>
+              <p><a href="#quick-start">{copy.code.minimalExample}</a></p>
               <pre><code>{guide.driverTest}</code></pre>
               <ExternalLink href={guide.regtestHref}>{copy.code.regtest}</ExternalLink>
             </div>
@@ -1589,10 +1603,7 @@ function ReactiveVoronoiPage({ copy, language }) {
                   <li key={item.text}>{localized(item, "Text", language)}</li>
                 ))}
               </ol>
-              <p>{localized(guide, "NlistExampleText", language)}</p>
-              <pre className="large-code-block">
-                <code>{guide.nlistExample}</code>
-              </pre>
+              <p><a href="#water-execution">{copy.code.waterExecution}</a></p>
             </div>
           </section>
 
@@ -1647,6 +1658,15 @@ function ReactiveVoronoiPage({ copy, language }) {
 
                 <h4>{copy.code.currentInput}</h4>
                 <pre className="large-code-block"><code>{caseStudy.code}</code></pre>
+
+                {caseStudy.execution && (
+                  <>
+                    <h4 id="water-execution">{localized(caseStudy.execution, "Title", language)}</h4>
+                    <p>{localized(caseStudy.execution, "Text", language)}</p>
+                    <pre className="large-code-block"><code>{caseStudy.execution.options}</code></pre>
+                    <p>{localized(caseStudy.execution, "Validation", language)}</p>
+                  </>
+                )}
 
                 <h4>{copy.code.paperBias}</h4>
                 <pre className="compact-code-block"><code>{caseStudy.biasCode}</code></pre>
@@ -1742,19 +1762,16 @@ function ReactiveVoronoiPage({ copy, language }) {
                 <li key={item.text}>{localized(item, "Text", language)}</li>
               ))}
             </ul>
-            <h3 className="subsection-heading">
+            <h3 className="subsection-heading" id="benchmark-title">
               {localized(guide.performanceBenchmark, "Title", language)}
             </h3>
             <p>{localized(guide.performanceBenchmark, "Text", language)}</p>
-            <pre className="compact-code-block">
-              <code>{guide.performanceBenchmark.config}</code>
-            </pre>
-            <div className="table-scroll">
-              <table className="guide-table">
+            <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="benchmark-title">
+              <table className="guide-table" aria-labelledby="benchmark-title">
                 <thead>
                   <tr>
                     {guide.performanceBenchmark.columns.map((column) => (
-                      <th key={column.key}>
+                      <th key={column.key} scope="col">
                         {localized(column, "Label", language)}
                       </th>
                     ))}
@@ -1762,9 +1779,11 @@ function ReactiveVoronoiPage({ copy, language }) {
                 </thead>
                 <tbody>
                   {guide.performanceBenchmark.rows.map((row) => (
-                    <tr key={row.waters}>
+                    <tr key={row.system}>
                       {guide.performanceBenchmark.columns.map((column) => (
-                        <td key={column.key}>{row[column.key]}</td>
+                        <td key={column.key}>
+                          {column.key === "system" ? localized(row, "System", language) : row[column.key]}
+                        </td>
                       ))}
                     </tr>
                   ))}
@@ -1774,6 +1793,9 @@ function ReactiveVoronoiPage({ copy, language }) {
             <p className="callout">
               {localized(guide.performanceBenchmark, "Note", language)}
             </p>
+            <ExternalLink href={guide.performanceBenchmark.source.href}>
+              {localized(guide.performanceBenchmark.source, "Label", language)}
+            </ExternalLink>
             <h3 className="subsection-heading">{copy.code.limitations}</h3>
             <ul className="guide-list">
               {guide.limitations.map((item) => (

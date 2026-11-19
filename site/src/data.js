@@ -89,24 +89,30 @@ export const reactiveVoronoiGuide = {
   title: "Reactive Soft-Voronoi Collective Variables",
   zhTitle: "Reactive Soft-Voronoi 集体变量",
   summary:
-    "A general PLUMED implementation for proton-transfer systems whose donor, acceptor, or ionic identity changes during a trajectory. This guide starts from the shared soft assignment, then shows how to construct and interpret glycine tautomerism, bulk-water autoionization, and interfacial ion-location coordinates with the current API.",
+    "Follow changing proton and ion identities with three PLUMED CVs for coordination, separation, and position. The maintained build adds shared CPU evaluation and an optional CUDA backend. The 58-water autoionization case shows how to switch backends and test buffered neighbor lists.",
   zhSummary:
-    "面向质子供体、受体或离子身份随轨迹改变的反应体系。本指南从共用的平滑归属出发，依次说明如何使用当前 API 构建并判读甘氨酸互变异构、体相水自解离和界面离子位置集体变量。",
-  reviewedCommit: "df7b675695411a85cc0d95bc68d3b272f0f35fb4",
+    "用 PLUMED 的三个 CV 描述配位、分离与位置，追踪不断变化的质子与离子身份。维护版新增共享 CPU 求值和可选的 CUDA 后端。58 水自解离案例演示后端切换和带缓冲邻居列表的验证。",
   links: [
     {
-      label: "Source",
-      zhLabel: "源码",
-      href: "https://github.com/Zhang-pchao/plumed2/blob/performance/reactive-voronoi-scaling/src/colvar/ReactiveVoronoi.cpp",
+      label: "Maintained PLUMED fork",
+      zhLabel: "PLUMED 维护分支",
+      href: "https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi",
     },
     {
-      label: "Action documentation",
-      zhLabel: "Action 文档",
-      href: "https://github.com/Zhang-pchao/plumed2/blob/performance/reactive-voronoi-scaling/src/colvar/ReactiveVoronoi.cpp#L739",
+      label: "Base Actions · PLUMED PR #1442",
+      zhLabel: "基础 Action · PLUMED PR #1442",
+      href: "https://github.com/plumed/plumed2/pull/1442",
+    },
+    {
+      label: "CPU/CUDA · PLUMED PR #1645",
+      zhLabel: "CPU/CUDA · PLUMED PR #1645",
+      href: "https://github.com/plumed/plumed2/pull/1645",
     },
   ],
+  cudaReadmeHref:
+    "https://github.com/Zhang-pchao/plumed2/blob/performance/reactive-voronoi/plugins/reactive-voronoi-cuda/README.md",
   regtestHref:
-    "https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi-scaling/regtest/basic/rt-reactive-voronoi",
+    "https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi/regtest/basic/rt-reactive-voronoi",
   principleSteps: [
     {
       text: "Choose CENTERS from atoms that can receive a transferable atom, commonly O or N in proton-transfer systems.",
@@ -130,24 +136,34 @@ export const reactiveVoronoiGuide = {
   zhPrincipleText:
     "对中心 i 和待归属原子 j，归一化的距离 softmax 给出归属权重；权重求和得到平滑占据数，再减去指定参考值得到配位缺陷。该缺陷可在 Grotthuss 质子转移中追踪不断变化的离子身份，无需指定某个永久的 H₃O⁺ 或 OH⁻ 分子。它是几何反应描述符，不等同于严格的电子电荷。",
   installText:
-    "The three Actions belong to PLUMED's default colvar module. Once they are included in your PLUMED installation, use them directly without a LOAD line. Until they enter a released version, a runtime plugin remains an optional pre-release testing path.",
+    "The three Actions are built into the default colvar module on PLUMED master (PR #1442). Builds that include them can run the basic inputs on this page without a LOAD line. The BACKEND and CUDA_LIBRARY options and CPU sharing are available in the maintained fork. The upstream acceleration proposal is PR #1645, which is under review.",
   zhInstallText:
-    "三个 Action 属于 PLUMED 默认的 colvar 模块。若当前 PLUMED 安装已经包含它们，可直接使用而无需 LOAD；在进入正式发布版前，运行时插件仅作为可选的预发布测试路径。",
-  runtimeInstall: `# Installed PLUMED: use the Actions directly; no LOAD line is needed.
-
-# Optional pre-release plugin test
-curl -L -o ReactiveVoronoi.cpp \\
-  https://raw.githubusercontent.com/Zhang-pchao/plumed2/performance/reactive-voronoi-scaling/src/colvar/ReactiveVoronoi.cpp
-plumed mklib ReactiveVoronoi.cpp
-# Add LOAD FILE=./ReactiveVoronoi.so only to plugin-test inputs.`,
-  driverTest: `plumed driver \\
-  --plumed plumed.dat \\
-  --ixyz trajectory.xyz \\
-  --box 3.0,3.0,3.0`,
+    "三个 Action 已通过 PR #1442 合入 PLUMED 主线的默认 colvar 模块。包含这些 Action 的构建可以直接运行本页的基础输入，无需写 LOAD。BACKEND、CUDA_LIBRARY 和 CPU 共享目前可在维护分支使用，对应的上游加速 PR #1645 正在审阅。",
+  runtimeInstall: `git clone --branch performance/reactive-voronoi --single-branch \\
+  https://github.com/Zhang-pchao/plumed2.git
+cd plumed2
+prefix="$HOME/.local/plumed-reactive-voronoi"
+./configure --prefix="$prefix" --enable-modules=+opes
+make -j4
+make install
+export PATH="$prefix/bin:$PATH"`,
+  cudaInstallText:
+    "Build the optional FP64 library from the same checkout on a Linux system with the NVIDIA CUDA toolkit. Set CUDA_ARCH for the target GPU (sm_86 for RTX 3090, sm_70 for V100, or sm_80 for A100). Keep the CUDA runtime in the library search path. PLUMED loads the library when an Action requests CUDA or AUTO.",
+  zhCudaInstallText:
+    "在装有 NVIDIA CUDA Toolkit 的 Linux 环境中，从同一份源码构建可选的 FP64 库。按目标 GPU 设置 CUDA_ARCH，例如 RTX 3090 用 sm_86、V100 用 sm_70、A100 用 sm_80。确保动态链接器能找到 CUDA runtime。Action 请求 CUDA 或 AUTO 时，PLUMED 会加载此库。",
+  cudaInstall: `make -C plugins/reactive-voronoi-cuda CUDA_ARCH=sm_86
+install -m 755 plugins/reactive-voronoi-cuda/libReactiveVoronoiCuda.so "$prefix/lib/"
+export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
+  driverTestText:
+    "Save the input from the minimal water example as plumed.dat and download its two-water.xyz. The XYZ coordinates and the box below are both in Å.",
+  zhDriverTestText:
+    "将下方最小水示例的输入保存为 plumed.dat，并下载 two-water.xyz。XYZ 坐标和下面给定的盒长都以 Å 为单位。",
+  driverTest: `plumed driver --plumed plumed.dat --ixyz two-water.xyz \\
+  --length-units A --box 12.028,12.028,12.028`,
   installCaution:
-    "For installed use, verify that the MD engine and plumed driver load the same PLUMED kernel. For the optional plugin fallback, compile with that executable, compiler, and ABI, and rebuild after any of them changes. The CVs do not require OPES, but the later bias examples need the optional opes module. A successful driver run proves parsing and evaluation on the supplied frames; it does not yet validate forces, a bias, or a production setup.",
+    "Use the same PLUMED kernel in plumed driver and the MD engine. For an engine linked at runtime, point PLUMED_KERNEL to libplumedKernel.so from the selected installation and check the startup log. OPES is enabled here for the bias examples. A successful first driver run checks parsing and CV evaluation on the supplied frame. Validate derivatives and the bias on representative frames before sampling.",
   zhInstallCaution:
-    "正式安装使用时，应确认 MD 引擎与 plumed driver 加载同一个 PLUMED kernel。可选插件路径必须使用该可执行文件对应的编译器和 ABI 构建，任一项变化后都应重新编译。CV 本身不依赖 OPES，但后文偏置示例需要可选的 opes 模块。driver 成功只说明输入能够解析并在给定构型上求值，尚不能证明力、偏置或生产参数正确。",
+    "让 plumed driver 和 MD 引擎使用同一个 PLUMED kernel。若引擎在运行时链接 PLUMED，将 PLUMED_KERNEL 指向所选安装的 libplumedKernel.so，并核对启动日志。这里启用 OPES 供后文偏置示例使用。首次 driver 运行用于检查输入和构型上的 CV 求值。开始采样前，还需在代表性构型上验证导数与偏置。",
   actions: [
     {
       name: "VORONOI_COORDINATION",
@@ -214,13 +230,40 @@ plumed mklib ReactiveVoronoi.cpp
         "人为定义的基准占据数 νᵢ：一个数会广播到全部 CENTER；向量则必须与 CENTERS 保持完全相同的顺序。",
     },
     {
+      keyword: "BACKEND",
+      actions: "All",
+      zhActions: "全部",
+      description:
+        "CPU is the default and shares compatible assignment work. CUDA requires the optional library, one MPI rank, and an axis-aligned orthorhombic box or NOPBC. An explicit CUDA request reports an error if it cannot select the GPU. AUTO checks those conditions, selects CUDA if available, and otherwise logs the reason for choosing CPU.",
+      zhDescription:
+        "CPU 为默认后端，兼容的 Action 会共用归属计算。CUDA 需要可选库和单 MPI rank，支持盒轴与坐标轴对齐的正交周期盒以及 NOPBC。显式指定 CUDA 时，无法选择 GPU 就会报错。AUTO 在条件满足时选用 CUDA，否则转用 CPU 并记录原因。",
+    },
+    {
+      keyword: "NO_SHARE",
+      actions: "All",
+      zhActions: "全部",
+      description:
+        "Use with BACKEND=CPU for an independent CPU reference. Add it to every Voronoi Action involved in the comparison.",
+      zhDescription:
+        "与 BACKEND=CPU 搭配，获得逐 Action 独立求值的 CPU 基准。对比时应给参与计时的每条 Voronoi Action 都加上此标志。",
+    },
+    {
+      keyword: "CUDA_LIBRARY",
+      actions: "All",
+      zhActions: "全部",
+      description:
+        "Optional path for CUDA or AUTO. The default is libReactiveVoronoiCuda.so on the dynamic-library search path. Use the matching build for CUDA neighbor lists.",
+      zhDescription:
+        "用于 CUDA 或 AUTO 的可选库路径。默认在动态库搜索路径中查找 libReactiveVoronoiCuda.so。CUDA 邻居列表需要配套版本的库。",
+    },
+    {
       keyword: "NLIST · NL_CUTOFF · NL_SKIN · NL_STRIDE",
       actions: "All",
       zhActions: "全部",
       description:
-        "NLIST is off by default. NL_CUTOFF and NL_STRIDE are required when it is enabled. Optional NL_SKIN buffers the candidate list when NL_STRIDE>1; converge values and forces against exact mode before using any accelerated setting.",
+        "NLIST enables assignment truncation on CPU or CUDA. Supply NL_CUTOFF and NL_STRIDE. At a stride above one, use a positive NL_SKIN to allow early rebuilds when atoms or the box move.",
       zhDescription:
-        "NLIST 默认关闭；启用后必须给出 NL_CUTOFF 与 NL_STRIDE。NL_STRIDE>1 时可用可选的 NL_SKIN 为候选列表增加缓冲；任何加速配置都必须先以精确模式为基准收敛 CV 数值和力。",
+        "NLIST 在 CPU 或 CUDA 上启用归属截断，须同时指定 NL_CUTOFF 和 NL_STRIDE。重建间隔大于 1 时，可用正的 NL_SKIN 在原子位移或盒子变化时触发提前重建。",
     },
     {
       keyword: "SELECT · COEFFICIENTS · POWER · SIGN",
@@ -348,26 +391,6 @@ plumed mklib ReactiveVoronoi.cpp
         "小型或中等体系以及导数验证应优先使用精确模式。NLIST 会截断并重新归一化候选集合，因此即使缓冲后的成员更新满足位移安全条件，它仍然属于近似算法。",
     },
   ],
-  nlistExampleText:
-    "This input shows the validation sequence, using the atom numbers of the downloadable two-water fixture below. The 2.4 Å cutoff and 0.6 Å skin were converged only for the tested water setup and are not defaults. Compare exact and trial values and derivatives first; retain only the accelerated Action in production after cutoff, skin, and stride have all passed validation.",
-  zhNlistExampleText:
-    "下面的输入使用后文可下载两水构型的原子编号展示验证顺序。2.4 Å 截断与 0.6 Å skin 只在本次水体系中完成了收敛验证，并不是默认参数。应先比较 exact 与 trial 的数值和导数；只有截断、skin 与步长全部通过验证后，生产计算才只保留加速 Action。",
-  nlistExample: `UNITS LENGTH=A
-
-WaterO: GROUP ATOMS=1,4
-WaterH: GROUP ATOMS=2,3,5,6
-
-# 1. Exact reference
-sa_exact: VORONOI_COORDINATION CENTERS=WaterO ASSIGNED=WaterH KAPPA=50 REFERENCE=2 POWER=2
-
-# 2. Converge NL_CUTOFF with a rebuild every step
-sa_trial: VORONOI_COORDINATION CENTERS=WaterO ASSIGNED=WaterH KAPPA=50 REFERENCE=2 POWER=2 NLIST NL_CUTOFF=2.4 NL_STRIDE=1
-
-# 3. After validation, amortize rebuilds with a displacement-safe skin
-sa_fast: VORONOI_COORDINATION CENTERS=WaterO ASSIGNED=WaterH KAPPA=50 REFERENCE=2 POWER=2 NLIST NL_CUTOFF=2.4 NL_SKIN=0.6 NL_STRIDE=10
-
-PRINT ARG=sa_exact,sa_trial,sa_fast FILE=COLVAR STRIDE=1
-DUMPDERIVATIVES ARG=sa_exact,sa_trial,sa_fast FILE=DERIVATIVES STRIDE=1`,
   minimalStructure: {
     filename: "two-water.xyz",
     href: "/assets/reactive-voronoi/examples/two-water.xyz",
@@ -642,6 +665,28 @@ st_log: CUSTOM ARG=st ...
 ...
 
 PRINT ARG=sa,st,st_log FILE=COLVAR STRIDE=1`,
+      execution: {
+        title: "Run the same water CVs on CPU or GPU",
+        zhTitle: "在 CPU 或 GPU 上运行同一组水自解离 CV",
+        text:
+          "With the maintained build, put one of the following lines inside both the sa and st blocks, just before each closing ellipsis. Keep KAPPA=5 for sa and KAPPA=8 for st to preserve the published definitions. Check the selected backend in the PLUMED log.",
+        zhText:
+          "使用维护版时，从下面选一行，分别加到 sa 和 st 两个块的结束省略号之前。sa 保留 KAPPA=5，st 保留 KAPPA=8，以沿用论文中的定义。通过 PLUMED 日志确认实际使用的后端。",
+        options: `# Full assignments
+BACKEND=CPU
+BACKEND=CPU NO_SHARE
+BACKEND=CUDA
+BACKEND=AUTO
+
+# Buffered assignments (distances in Å)
+BACKEND=CPU  NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6
+BACKEND=CUDA NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6
+BACKEND=AUTO NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6`,
+        validation:
+          "Treat 6.0 Å as a trial cutoff. Start with NL_STRIDE=1 and omit NL_SKIN. Compare sa, st, their coordinate and box derivatives, and the resulting bias forces with the full CPU reference on neutral, transferring, contact-pair, and separated-pair frames. DUMPDERIVATIVES ARG=sa,st FILE=DERIVATIVES STRIDE=1 records the derivatives. Once the cutoff passes, test the buffered settings on consecutive frames. Use identical list parameters when comparing CPU with CUDA.",
+        zhValidation:
+          "将 6.0 Å 作为试验截断。先设 NL_STRIDE=1，省略 NL_SKIN，在中性、质子转移、接触离子对和分离离子对构型上，对照 CPU 全配对基准检查 sa、st、坐标与盒子导数以及相应的偏置力。用 DUMPDERIVATIVES ARG=sa,st FILE=DERIVATIVES STRIDE=1 输出导数。截断通过验证后，再用连续帧测试带缓冲的设置。比较 CPU 与 CUDA 时，两者采用相同的邻表参数。",
+      },
       biasCode: `# Add only after unbiased and derivative checks
 opes: OPES_METAD ARG=st_log,sa TEMP=300 PACE=500 BARRIER=75`,
       biasText:
@@ -852,68 +897,52 @@ opes: OPES_METAD ARG=oh_z,h3o_z TEMP=300 PACE=500 BARRIER=75`,
     },
   ],
   performanceBenchmark: {
-    title: "Measured DPMD + LAMMPS + PLUMED speedup",
-    zhTitle: "DPMD + LAMMPS + PLUMED 实测加速",
+    title: "Full-assignment DPMD timings",
+    zhTitle: "全配对 DPMD 整步计时",
     text:
-      "Median timings from two reverse-order 1000-step runs using one RTX 3090 and eight CPU/PLUMED threads. The accelerated runs used the water-specific configuration shown below.",
+      "Each time is the median of two launches with 1,000 timed steps each, on one V100 with one MPI rank and one host evaluation thread. For each system, all modes start from the same restart and OPES state and use the same GPU potential. The independent CPU baseline uses NO_SHARE. Larger water boxes are periodic replicas, and larger glycine systems are restrained droplets.",
     zhText:
-      "以下为两次反序 1000 步计算的中位耗时，使用一张 RTX 3090 和 8 个 CPU/PLUMED 线程；加速组采用下面这套仅针对该水体系验证的配置。",
-    config: "NLIST NL_CUTOFF=2.4 NL_SKIN=0.6 NL_STRIDE=10",
+      "每个值取两次运行的中位数，每次计时 1,000 步，使用单张 V100、单 MPI rank 和一个主机求值线程。同一体系的三种模式使用同一个 GPU 势能模型，从同一份 restart 与 OPES 状态出发。独立 CPU 基准使用 NO_SHARE。较大的纯水体系来自周期复制，较大的甘氨酸体系为加约束液滴。",
     columns: [
-      { key: "waters", label: "Waters", zhLabel: "水分子数" },
-      { key: "exact", label: "Exact MD loop (s)", zhLabel: "精确模式 MD (s)" },
-      { key: "accelerated", label: "Accelerated MD loop (s)", zhLabel: "加速模式 MD (s)" },
-      { key: "endToEnd", label: "End-to-end", zhLabel: "端到端加速" },
-      { key: "cvOnly", label: "CV forward only", zhLabel: "仅 CV forward" },
+      { key: "system", label: "System", zhLabel: "体系" },
+      { key: "independent", label: "Independent CPU (ms/step)", zhLabel: "独立 CPU（ms/步）" },
+      { key: "shared", label: "Shared CPU (ms/step)", zhLabel: "共享 CPU（ms/步）" },
+      { key: "cuda", label: "CUDA CV (ms/step)", zhLabel: "CUDA CV（ms/步）" },
+      { key: "sharedSpeedup", label: "Shared vs. independent", zhLabel: "共享 CPU 相对独立 CPU" },
+      { key: "cudaSpeedup", label: "CUDA vs. shared", zhLabel: "CUDA 相对共享 CPU" },
     ],
     rows: [
-      {
-        waters: "256",
-        exact: "13.241",
-        accelerated: "9.230",
-        endToEnd: "1.435×",
-        cvOnly: "17.281×",
-      },
-      {
-        waters: "512",
-        exact: "32.836",
-        accelerated: "16.567",
-        endToEnd: "1.982×",
-        cvOnly: "22.271×",
-      },
-      {
-        waters: "1024",
-        exact: "101.571",
-        accelerated: "31.620",
-        endToEnd: "3.212×",
-        cvOnly: "37.448×",
-      },
+      { system: "58 waters", zhSystem: "58 水", independent: "1.784", shared: "1.659", cuda: "1.215", sharedSpeedup: "1.08×", cudaSpeedup: "1.37×" },
+      { system: "464 waters", zhSystem: "464 水", independent: "52.021", shared: "45.497", cuda: "3.754", sharedSpeedup: "1.14×", cudaSpeedup: "12.12×" },
+      { system: "1044 waters", zhSystem: "1044 水", independent: "261.496", shared: "229.712", cuda: "12.614", sharedSpeedup: "1.14×", cudaSpeedup: "18.21×" },
+      { system: "2088 waters", zhSystem: "2088 水", independent: "1311.350", shared: "1187.994", cuda: "44.381", sharedSpeedup: "1.10×", cudaSpeedup: "26.77×" },
+      { system: "Glycine + 54 waters", zhSystem: "甘氨酸 + 54 水", independent: "2.358", shared: "1.750", cuda: "1.503", sharedSpeedup: "1.35×", cudaSpeedup: "1.16×" },
+      { system: "Glycine + 554 waters", zhSystem: "甘氨酸 + 554 水", independent: "80.299", shared: "35.908", cuda: "2.163", sharedSpeedup: "2.24×", cudaSpeedup: "16.60×" },
+      { system: "Glycine + 1000 waters", zhSystem: "甘氨酸 + 1000 水", independent: "261.333", shared: "117.758", cuda: "3.135", sharedSpeedup: "2.22×", cudaSpeedup: "37.57×" },
+      { system: "Glycine + 2000 waters", zhSystem: "甘氨酸 + 2000 水", independent: "1414.079", shared: "599.405", cuda: "5.315", sharedSpeedup: "2.36×", cudaSpeedup: "112.77×" },
     ],
     note:
-      "The highest user-facing result is 3.212× for the complete 1024-water MD loop; 37.448× measures only PLUMED CV forward. Rebuilding the 1024-water list every step gave 2.862× end-to-end, while the earlier 2.589× result describes 1-to-8-thread scaling of exact mode rather than the neighbor-list speedup.",
+      "In a separate 58-water OPES test on one RTX 3090, both backends completed 500 ps. The mean MD step time was 2.506 ms with shared CPU and 1.713 ms with CUDA (1.46×). In a separate 50-step V100 timing for 464 waters, CUDA with a buffered list took 4.591 ms/step using a 4.0 Å cutoff, a 0.8 Å skin, and a stride of 25. CUDA with all pairs took 4.337 ms/step in that timing. Test both modes on your workload because list rebuilds, host transfers, and scalar reductions all contribute to the step time.",
     zhNote:
-      "面向用户应报告的最高结果是 1024 水完整 MD 循环的 3.212×；37.448× 只对应 PLUMED CV forward。1024 水每步重建列表时端到端加速为 2.862×；较早的 2.589× 表示精确模式从 1 到 8 线程的伸缩，并不是邻居表带来的总加速。",
+      "另一组单 RTX 3090 的 58 水 OPES 测试中，两种后端均完成 500 ps，整步平均耗时从共享 CPU 的 2.506 ms 降到 CUDA 的 1.713 ms（1.46×）。另一次 V100 上的 464 水短测计时 50 步，CUDA 采用 4.0 Å 截断、0.8 Å 缓冲、每 25 步计划重建的邻表时耗时 4.591 ms/步，同次测试的 CUDA 全配对耗时 4.337 ms/步。邻表重建、主机数据传输及标量归约都占用整步时间，实际使用时应在目标体系上对比两种模式。",
+    source: {
+      label: "Benchmark protocols and additional timings · fork PR #2",
+      zhLabel: "计时条件和更多性能结果 · 个人仓库 PR #2",
+      href: "https://github.com/Zhang-pchao/plumed2/pull/2",
+    },
   },
   performance: [
     {
-      text: "Exact mode evaluates Ncenters × Nassigned pairs per step; for water this is 2Nwater².",
-      zhText: "精确模式每步计算 Ncenters × Nassigned 个配对；对水体系即 2Nwater²。",
+      text: "Full assignment evaluates Ncenters × Nassigned pairs per step, or 2Nwater² for water. Shared CPU reuses geometry across compatible Actions and also reuses normalized weights and occupancies when KAPPA matches.",
+      zhText: "全配对每步计算 Ncenters × Nassigned 个配对，对水体系即 2Nwater²。共享 CPU 在兼容的 Action 之间复用几何计算，KAPPA 相同时还会复用归一化权重与占据数。",
     },
     {
-      text: "OpenMP and MPI reduce elapsed CPU time but do not change the quadratic exact-mode scaling.",
-      zhText: "OpenMP 与 MPI 可缩短 CPU 用时，但不会改变精确模式的二次复杂度。",
+      text: "CUDA evaluates the soft assignment and its analytical derivatives in FP64. Scalar reductions, direct distance and position terms, and OPES still run on the host. With NLIST, both backends use a CPU-built candidate list. CUDA uploads the indices after a rebuild and reuses them until the list changes.",
+      zhText: "CUDA 以 FP64 计算平滑归属及其解析导数。标量归约、距离和位置中的直接项以及 OPES 仍由主机执行。启用 NLIST 后，两种后端均由 CPU 构建候选列表，CUDA 在重建后上传索引，并复用至下一次列表更新。",
     },
     {
-      text: "The Actions run on CPUs even when the molecular-dynamics force model runs on a GPU; allocate and benchmark host CPU cores without oversubscription.",
-      zhText: "即使分子动力学力模型运行在 GPU 上，这些 Action 仍由 CPU 执行；应合理分配并实测主机 CPU 核数，避免过度订阅。",
-    },
-    {
-      text: "A converged NLIST reduces retained pairs for large systems, but it accelerates only the CV. DeePMD inference, LAMMPS integration, CPU/GPU communication, and output remain in the end-to-end critical path.",
-      zhText: "对大体系，经过收敛验证的 NLIST 可减少保留配对，但它只加速 CV；DeePMD 推理、LAMMPS 积分、CPU/GPU 通信和输出仍处于端到端关键路径中。",
-    },
-    {
-      text: "The measured gains and NLIST parameters above apply only to the validated water benchmark. New systems must keep exact mode as the reference and repeat value, force, and performance convergence before enabling NLIST in production.",
-      zhText: "上述加速比与 NLIST 参数只适用于已验证的水体系。新体系必须以精确模式为基准，重新完成数值、力与性能收敛后，才能在生产计算中启用 NLIST。",
+      text: "VORONOI_DISTANCE still sums the configured center–center pairs on the host. When GROUP1 contains all water O atoms, this work grows as Nwater(Nwater−1)/2 even with NLIST. Benchmark the complete MD step with the intended MPI and thread settings.",
+      zhText: "VORONOI_DISTANCE 仍在主机上对配置的中心间配对求和。GROUP1 包含全部水 O 时，即使启用 NLIST，这部分工作量仍随 Nwater(Nwater−1)/2 增长。应使用计划采用的 MPI 与线程配置测量完整 MD 步耗时。",
     },
   ],
   limitations: [

@@ -38,7 +38,10 @@ to publish from `main` at `/`.
 - Maintain bilingual page content in `site/src/data.js`, rendering and routes in
   `site/src/App.jsx`, and responsive layout in `site/src/styles.css`.
 - The Reactive Soft-Voronoi guide is rendered at `/code/reactive-voronoi`.
-  Its figures and downloadable teaching coordinates live under
+  The [maintained PLUMED branch](https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi)
+  provides the CPU and CUDA backends described in the guide. Upstream status
+  is tracked in [PLUMED PR #1645](https://github.com/plumed/plumed2/pull/1645).
+  Guide figures and downloadable teaching coordinates live under
   `assets/reactive-voronoi/`.
 - `assets/reactive-voronoi/examples/` mirrors the numbered teaching fixtures in
   the [runnable PLUMED example bundle](https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi-scaling/user-doc/tutorials/others/reactive-voronoi).
