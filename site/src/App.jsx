@@ -1274,14 +1274,6 @@ function CodePage({ copy, language }) {
 }
 
 function MathDisplay({ kind }) {
-  const labels = {
-    assignment:
-      "Soft assignment weight, smooth occupancy, and coordination defect",
-    coordination: "Coordination-defect reduction",
-    distance: "Distance-weighted coordination-defect product",
-    position: "Defect-weighted Cartesian position",
-  };
-
   let equation;
   if (kind === "assignment") {
     equation = (
@@ -1321,10 +1313,11 @@ function MathDisplay({ kind }) {
   } else if (kind === "distance") {
     equation = (
       <mrow>
-        <mi>D</mi><mo>(</mo><msub><mi>G</mi><mn>1</mn></msub><mo>,</mo><msub><mi>G</mi><mn>2</mn></msub><mo>)</mo>
-        <mo>=</mo><mo>−</mo>
-        <munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>G</mi><mn>1</mn></msub></mrow></munder>
-        <munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><msub><mi>G</mi><mn>2</mn></msub></mrow></munder>
+        <mi>D</mi><mo>=</mo><mo>−</mo>
+        <munder>
+          <mo>∑</mo>
+          <mrow><mo>(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo>)</mo><mo>∈</mo><mi>𝒫</mi></mrow>
+        </munder>
         <msub><mi>d</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub>
         <msub><mi>q</mi><mi>i</mi></msub>
         <msub><mi>q</mi><mi>k</mi></msub>
@@ -1337,24 +1330,29 @@ function MathDisplay({ kind }) {
         <munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder>
         <mi>g</mi><mo>(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>)</mo>
         <mi>f</mi><mo>(</mo><msub><mi>u</mi><mi>i</mi></msub><mo>)</mo>
-        <mspace width="2em" />
-        <msub><mi>u</mi><mi>i</mi></msub>
-        <mo>=</mo>
-        <mi mathvariant="normal">minimage</mi>
-        <mo>(</mo>
-        <msub><mi>x</mi><mrow><mi>i</mi><mi>α</mi></mrow></msub>
-        <mo>−</mo><msub><mi>x</mi><mn>0</mn></msub>
-        <mo>)</mo>
       </mrow>
     );
   }
 
   return (
-    <div className="math-display" role="img" aria-label={labels[kind]}>
+    <div className="math-display">
       <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
         {equation}
       </math>
     </div>
+  );
+}
+
+function FormulaTerms({ terms, language }) {
+  return (
+    <dl className="formula-terms">
+      {terms.map((term) => (
+        <div key={term.symbol}>
+          <dt>{term.symbol}</dt>
+          <dd>{localized(term, "Text", language)}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -1454,6 +1452,7 @@ function ReactiveVoronoiPage({ copy, language }) {
             <h2>{copy.code.principle}</h2>
             <p>{localized(guide, "PrincipleText", language)}</p>
             <MathDisplay kind="assignment" />
+            <FormulaTerms terms={guide.assignmentTerms} language={language} />
           </section>
 
           <section id="actions" className="guide-section">
@@ -1465,6 +1464,7 @@ function ReactiveVoronoiPage({ copy, language }) {
                   <h3>{localized(action, "Purpose", language)}</h3>
                   <p>{localized(action, "Description", language)}</p>
                   <MathDisplay kind={action.equation} />
+                  <FormulaTerms terms={action.terms} language={language} />
                 </article>
               ))}
             </div>

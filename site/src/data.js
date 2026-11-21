@@ -103,9 +103,26 @@ export const reactiveVoronoiGuide = {
     "https://github.com/plumed/plumed2/blob/master/plugins/reactive-voronoi-cuda/README.md",
   loadHref: "https://www.plumed.org/doc-master/user-doc/html/LOAD/",
   principleText:
-    "Each ASSIGNED atom is distributed among CENTERS with distance-based weights. The smooth occupancy nᵢ counts the weight received by center i. Subtracting its reference νᵢ gives the coordination defect qᵢ, so the CV can follow an ion as its host changes.",
+    "A proton can contribute fractionally to several possible hosts. The resulting coordination defects follow ions as protons transfer between hosts.",
   zhPrincipleText:
-    "每个 ASSIGNED 原子按距离权重分配给各 CENTER。中心 i 收到的权重之和是平滑占据数 nᵢ，减去参考占据数 νᵢ 得到配位缺陷 qᵢ。因此即使离子载体发生变化，CV 也能跟踪该缺陷。",
+    "一个质子可以按权重部分归属于多个候选中心。质子在中心之间转移时，配位缺陷随之变化，从而跟踪离子身份。",
+  assignmentTerms: [
+    {
+      symbol: "i, m, j, dᵢⱼ",
+      text: "i and m index CENTERS, and j indexes ASSIGNED. dᵢⱼ is the center–atom distance, evaluated with the minimum image unless NOPBC is set.",
+      zhText: "i 和 m 是 CENTERS 中的中心下标，j 是 ASSIGNED 中的原子下标。dᵢⱼ 是两者的距离，默认取最小镜像，NOPBC 时取直接距离。",
+    },
+    {
+      symbol: "κ, wᵢⱼ",
+      text: "κ is KAPPA in inverse length. wᵢⱼ is the fraction of atom j assigned to center i. For each j the weights sum to 1 over all centers, or over the retained centers with NLIST.",
+      zhText: "κ 对应 KAPPA，单位是长度的倒数。wᵢⱼ 是原子 j 分给中心 i 的份额。对每个 j，所有中心上的权重和为 1；启用 NLIST 时在保留的中心上归一化。",
+    },
+    {
+      symbol: "nᵢ, νᵢ, qᵢ",
+      text: "nᵢ is the total occupancy of center i, and νᵢ is its REFERENCE. The dimensionless difference qᵢ measures excess or missing occupancy. With REFERENCE=2, a water O has qᵢ near 0, +1, or −1 for neutral water, localized H₃O⁺, or localized OH⁻, respectively.",
+      zhText: "nᵢ 是中心 i 收到的总占据数，νᵢ 是它的 REFERENCE，两者之差 qᵢ 是无量纲的配位缺陷，表示多出的或缺少的配位占据。对 REFERENCE=2 的水氧，中性水、局域 H₃O⁺ 和局域 OH⁻ 的 qᵢ 分别接近 0、+1 和 −1。",
+    },
+  ],
   installText:
     "The examples use the official PLUMED 2.11 development build (master). The Actions are included in the colvar module. Enable the opes module if you plan to run the optional bias examples.",
   zhInstallText:
@@ -135,17 +152,41 @@ printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
       name: "VORONOI_COORDINATION",
       manualHref: "https://www.plumed.org/doc-master/user-doc/html/VORONOI_COORDINATION/",
       equation: "coordination",
+      terms: [
+        {
+          symbol: "Qₚ, p",
+          text: "Qₚ is the returned CV. POWER sets p to 1 for a signed sum or 2 for a sum of squared defects. The water example uses POWER=2 for sa so the two opposite defects both contribute.",
+          zhText: "Qₚ 是返回的 CV。POWER 将 p 设为 1 时对缺陷求有符号和，设为 2 时对缺陷平方求和。水案例的 sa 用 POWER=2，使正负缺陷都产生贡献。",
+        },
+        {
+          symbol: "S, aᵢ",
+          text: "S includes the centers in SELECT (all by default) that pass SIGN. aᵢ is the weight from COEFFICIENTS, which defaults to 1.",
+          zhText: "S 包含 SELECT 选中且通过 SIGN 筛选的中心。SELECT 默认选所有中心。aᵢ 是 COEFFICIENTS 给定的权重，默认为 1。",
+        },
+      ],
       purpose: "How much reactive coordination-defect activity is present?",
       zhPurpose: "体系中存在多少反应性配位缺陷？",
       description:
-        "Sum signed defects for a protonation coordinate or sum their squares to measure defect activity.",
+        "Use this CV to follow protonation or detect the appearance of an ion pair.",
       zhDescription:
-        "对缺陷求有符号和可描述质子化，对缺陷平方求和可描述缺陷活性。",
+        "用这个 CV 跟踪质子化，或判断是否出现离子对。",
     },
     {
       name: "VORONOI_DISTANCE",
       manualHref: "https://www.plumed.org/doc-master/user-doc/html/VORONOI_DISTANCE/",
       equation: "distance",
+      terms: [
+        {
+          symbol: "𝒫",
+          text: "The pairs in the sum. With GROUP1 alone, count each distinct pair in the group once. With GROUP2, pair one center from each of the two disjoint groups.",
+          zhText: "求和用的中心配对。只写 GROUP1 时，组内每对不同中心只计一次；同时写 GROUP2 时，两组不能重叠，配对的两个中心各来自一组。",
+        },
+        {
+          symbol: "D, dᵢₖ, qᵢqₖ",
+          text: "D has units of length. dᵢₖ is the distance between centers i and k, using the same periodic convention as dᵢⱼ. qᵢqₖ weights that pair. Opposite defects give a positive contribution because of the minus sign. For one localized +1/−1 pair, D approaches the ion separation.",
+          zhText: "D 的单位是长度。dᵢₖ 是中心 i 与 k 的距离，周期边界处理与 dᵢⱼ 相同。qᵢqₖ 是这对中心的权重。式首的负号让正负缺陷对产生正贡献。只有一对充分局域的 +1/−1 缺陷时，D 接近离子间距。",
+        },
+      ],
       purpose: "How far apart are correlated coordination defects?",
       zhPurpose: "相关配位缺陷彼此分离多远？",
       description:
@@ -157,6 +198,23 @@ printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
       name: "VORONOI_POSITION",
       manualHref: "https://www.plumed.org/doc-master/user-doc/html/VORONOI_POSITION/",
       equation: "position",
+      terms: [
+        {
+          symbol: "S, g(qᵢ)",
+          text: "S is SELECT (all centers by default). g(qᵢ) is qᵢ² if the defect passes SIGN and zero otherwise.",
+          zhText: "S 由 SELECT 指定，默认包含全部中心。缺陷通过 SIGN 筛选时，g(qᵢ)=qᵢ²；否则权重为零。",
+        },
+        {
+          symbol: "uᵢ, f(uᵢ)",
+          text: "uᵢ is the signed displacement from the fixed ORIGIN plane along AXIS. Apply the minimum image to the displacement vector before taking its axis component, or use the direct difference with NOPBC. f(uᵢ) is uᵢ by default and |uᵢ| with ABSOLUTE.",
+          zhText: "uᵢ 是从 ORIGIN 所定的固定平面沿 AXIS 到中心 i 的有符号位移。先对位移向量取最小镜像，再取轴向分量；NOPBC 时用直接坐标差。f(uᵢ) 默认为 uᵢ，使用 ABSOLUTE 时取 |uᵢ|。",
+        },
+        {
+          symbol: "P",
+          text: "P is the weighted position sum shown here. NORMALIZE divides it by the sum of g(qᵢ) to give a mean position. The calculation stops if that sum is at or below TOLERANCE.",
+          zhText: "P 是式中的加权位置和。NORMALIZE 将 P 除以 g(qᵢ) 的总和，得到加权平均位置。总权重小于或等于 TOLERANCE 时停止计算。",
+        },
+      ],
       purpose: "Where is a selected defect in a declared Cartesian frame?",
       zhPurpose: "指定缺陷在明确的笛卡尔参考系中位于何处？",
       description:
@@ -254,8 +312,8 @@ printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
       keyword: "ABSOLUTE · NORMALIZE · TOLERANCE",
       actions: "POSITION",
       zhActions: "POSITION",
-      description: "ABSOLUTE folds both sides of the origin. NORMALIZE divides by the selected defect weight and stops if that weight is below TOLERANCE.",
-      zhDescription: "ABSOLUTE 将原点两侧折叠。NORMALIZE 除以所选缺陷的总权重，低于 TOLERANCE 时停止计算。",
+      description: "ABSOLUTE folds both sides of the origin. NORMALIZE divides by the total selected weight and stops when it is at or below TOLERANCE.",
+      zhDescription: "ABSOLUTE 将原点两侧折叠。NORMALIZE 除以所选缺陷的总权重，权重小于或等于 TOLERANCE 时停止计算。",
     },
     {
       keyword: "NOPBC · SERIAL",

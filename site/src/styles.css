@@ -927,8 +927,28 @@ pre {
   font-size: 0.9rem;
 }
 
-.action-row .math-display {
-  margin-bottom: 0;
+.formula-terms {
+  display: grid;
+  gap: 8px;
+  max-width: 780px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.formula-terms > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 10px;
+}
+
+.formula-terms dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.formula-terms dd {
+  margin: 0;
 }
 
 .table-scroll {
