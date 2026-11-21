@@ -250,64 +250,46 @@ const COPY = {
       backToIndex: "Back to Code",
       onThisPage: "On this page",
       guideSections: [
-        ["overview", "Project overview"],
+        ["overview", "Overview"],
+        ["installation", "Installation"],
+        ["quick-start", "Run the two-water example"],
         ["principle", "Scientific principle"],
-        ["installation", "Installation and first test"],
         ["actions", "Three CV Actions"],
+        ["case-studies", "Worked examples"],
         ["keywords", "Keyword reference"],
-        ["quick-start", "Minimal example"],
-        ["case-studies", "Three worked cases"],
-        ["validation", "Output and validation"],
-        ["performance", "Performance and limitations"],
-        ["references", "References and code"],
+        ["validation", "Checks before biasing"],
+        ["performance", "Performance"],
+        ["references", "References"],
       ],
-      overview: "Project overview",
+      overview: "Overview",
       principle: "Scientific principle",
-      installation: "Installation and first test",
+      installation: "Installation",
       runtimeBuild: "Build PLUMED from official master",
       cudaBuild: "Build the optional CUDA library",
       cudaBuildDocs: "CUDA build and device details",
       loadDocs: "LOAD manual",
-      launchDocs: "PLUMED GPU launch documentation",
-      waterExecution: "Apply these settings to both CVs in the 58-water case.",
       driverTest: "Evaluate a trajectory with plumed driver",
-      regtest: "Open the regression-test input",
       actions: "Three CV Actions",
       keywords: "Keyword reference",
       keyword: "Keyword",
       appliesTo: "Action",
       meaning: "Meaning",
-      minimalExample: "Minimal water example",
-      caseStudies: "Three paper-based worked cases",
-      caseSetup: "Define the chemical mapping",
+      minimalExample: "Run the two-water example",
+      caseStudies: "Worked examples",
       referenceChoice: "Map REFERENCE to CENTERS",
       centerAtoms: "CENTER atoms",
       chemicalSite: "Chemical site",
       referenceValue: "REFERENCE",
       referenceReason: "Baseline rationale",
-      exampleStructure: "Numbered example structure",
-      atomMapping: "Atom-selection map",
-      atomNumbers: "Atoms",
-      selectionRole: "Selection and role",
       downloadXyz: "Download XYZ",
-      currentInput: "Current generic input",
-      paperBias: "Published biasing pattern",
+      currentInput: "CV input",
+      paperBias: "Optional OPES bias",
       readOutput: "How to read the output",
       trajectory: "Representative trajectory",
       provenance: "Data provenance",
-      legacyMapping: "Translate legacy paper Actions to the current API",
-      legacyAction: "Legacy paper Action",
-      currentAction: "Current generic Action",
-      translation: "Translation",
-      outputValidation: "Output and validation",
-      expectedOutput: "Expected interpretation",
-      state: "Configuration",
-      expectation: "Expected behavior",
-      validationChecklist: "Validation checklist",
-      performance: "Performance and limitations",
-      scaling: "Scaling and execution",
-      limitations: "Scientific and numerical limits",
-      references: "References and code links",
+      outputValidation: "Checks before biasing",
+      performance: "Performance",
+      references: "References",
       doi: "DOI",
     },
     notes: {
@@ -483,64 +465,46 @@ const COPY = {
       backToIndex: "返回代码页",
       onThisPage: "本页导航",
       guideSections: [
-        ["overview", "项目概览"],
+        ["overview", "概览"],
+        ["installation", "安装"],
+        ["quick-start", "运行两水示例"],
         ["principle", "科学原理"],
-        ["installation", "安装与首次测试"],
         ["actions", "三个 CV Action"],
+        ["case-studies", "应用案例"],
         ["keywords", "关键词速查"],
-        ["quick-start", "最小示例"],
-        ["case-studies", "三个论文案例"],
-        ["validation", "输出与验证"],
-        ["performance", "性能与限制"],
-        ["references", "参考文献与代码"],
+        ["validation", "偏置前检查"],
+        ["performance", "性能"],
+        ["references", "参考文献"],
       ],
-      overview: "项目概览",
+      overview: "概览",
       principle: "科学原理",
-      installation: "安装与首次测试",
+      installation: "安装",
       runtimeBuild: "从官方主线构建 PLUMED",
       cudaBuild: "构建可选 CUDA 库",
       cudaBuildDocs: "CUDA 构建与设备设置",
       loadDocs: "LOAD 官方手册",
-      launchDocs: "PLUMED GPU 提前启动说明",
-      waterExecution: "在 58 水案例中为两个 CV 设置后端和邻居列表。",
       driverTest: "使用 plumed driver 读取轨迹",
-      regtest: "打开回归测试输入",
       actions: "三个 CV Action",
       keywords: "关键词速查",
       keyword: "关键词",
       appliesTo: "适用 Action",
       meaning: "含义",
-      minimalExample: "水体系最小示例",
-      caseStudies: "三个基于论文的完整案例",
-      caseSetup: "定义化学映射",
+      minimalExample: "运行两水示例",
+      caseStudies: "应用案例",
       referenceChoice: "将 REFERENCE 对应到 CENTERS",
       centerAtoms: "CENTER 原子",
       chemicalSite: "化学位点",
       referenceValue: "REFERENCE",
       referenceReason: "基准态依据",
-      exampleStructure: "带编号的示例结构",
-      atomMapping: "原子选择对应表",
-      atomNumbers: "原子编号",
-      selectionRole: "选择与作用",
       downloadXyz: "下载 XYZ",
-      currentInput: "当前通用输入",
-      paperBias: "论文中的偏置方式",
+      currentInput: "CV 输入",
+      paperBias: "可选 OPES 偏置",
       readOutput: "如何判读输出",
       trajectory: "代表性轨迹",
       provenance: "数据来源",
-      legacyMapping: "将论文旧 Action 适配到当前 API",
-      legacyAction: "论文旧 Action",
-      currentAction: "当前通用 Action",
-      translation: "适配方式",
-      outputValidation: "输出与验证",
-      expectedOutput: "输出判读",
-      state: "构型",
-      expectation: "预期行为",
-      validationChecklist: "验证清单",
-      performance: "性能与限制",
-      scaling: "复杂度与执行",
-      limitations: "科学与数值边界",
-      references: "参考文献与代码链接",
+      outputValidation: "偏置前检查",
+      performance: "性能",
+      references: "参考文献",
       doi: "DOI",
     },
     notes: {
@@ -1316,7 +1280,6 @@ function MathDisplay({ kind }) {
     coordination: "Coordination-defect reduction",
     distance: "Distance-weighted coordination-defect product",
     position: "Defect-weighted Cartesian position",
-    cutoff: "Relative soft-assignment score at the neighbor-list cutoff",
   };
 
   let equation;
@@ -1384,20 +1347,6 @@ function MathDisplay({ kind }) {
         <mo>)</mo>
       </mrow>
     );
-  } else {
-    equation = (
-      <mrow>
-        <msup>
-          <mi>e</mi>
-          <mrow>
-            <mo>−</mo><mi>κ</mi><mo>(</mo><mi>R</mi><mo>−</mo>
-            <msub><mi>d</mi><mtext>min</mtext></msub><mo>)</mo>
-          </mrow>
-        </msup>
-        <mo>≤</mo>
-        <mi>ε</mi>
-      </mrow>
-    );
   }
 
   return (
@@ -1436,45 +1385,6 @@ function ReferenceTable({ rows, copy, language }) {
   );
 }
 
-function StructureExample({ structure, copy, language, heading = "h3" }) {
-  const Heading = heading;
-
-  return (
-    <div className="structure-example">
-      <Heading>{copy.code.exampleStructure}</Heading>
-      <p>{localized(structure, "Text", language)}</p>
-      <div className="structure-file-bar">
-        <code>{structure.filename}</code>
-        <a href={structure.href} download>
-          {copy.code.downloadXyz}
-        </a>
-      </div>
-      <pre className="structure-code"><code>{structure.xyz}</code></pre>
-      <p className="structure-mapping-title"><strong>{copy.code.atomMapping}</strong></p>
-      <div className="table-scroll">
-        <table className="guide-table structure-table">
-          <thead>
-            <tr>
-              <th>{copy.code.atomNumbers}</th>
-              <th>{copy.code.selectionRole}</th>
-              <th>{copy.code.referenceValue}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {structure.mappings.map((mapping) => (
-              <tr key={`${mapping.atoms}-${mapping.selection}`}>
-                <td><code>{mapping.atoms}</code></td>
-                <td>{localized(mapping, "Selection", language)}</td>
-                <td><code>{mapping.reference}</code></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function ReactiveVoronoiPage({ copy, language }) {
   const guide = reactiveVoronoiGuide;
 
@@ -1507,17 +1417,6 @@ function ReactiveVoronoiPage({ copy, language }) {
             </div>
           </section>
 
-          <section id="principle" className="guide-section">
-            <h2>{copy.code.principle}</h2>
-            <p>{localized(guide, "PrincipleText", language)}</p>
-            <MathDisplay kind="assignment" />
-            <ol className="method-sequence">
-              {guide.principleSteps.map((step) => (
-                <li key={step.text}>{localized(step, "Text", language)}</li>
-              ))}
-            </ol>
-          </section>
-
           <section id="installation" className="guide-section">
             <h2>{copy.code.installation}</h2>
             <p>{localized(guide, "InstallText", language)}</p>
@@ -1534,14 +1433,27 @@ function ReactiveVoronoiPage({ copy, language }) {
                 <ExternalLink href={guide.loadHref}>{copy.code.loadDocs}</ExternalLink>
               </div>
             </div>
-            <div className="tutorial-step">
-              <h3>{copy.code.driverTest}</h3>
-              <p>{localized(guide, "DriverTestText", language)}</p>
-              <p><a href="#quick-start">{copy.code.minimalExample}</a></p>
-              <pre><code>{guide.driverTest}</code></pre>
-              <ExternalLink href={guide.regtestHref}>{copy.code.regtest}</ExternalLink>
-            </div>
             <p className="callout">{localized(guide, "InstallCaution", language)}</p>
+          </section>
+
+          <section id="quick-start" className="guide-section">
+            <h2>{copy.code.minimalExample}</h2>
+            <p>{localized(guide, "ExampleText", language)}</p>
+            <p>
+              <a href={guide.minimalStructure.href} download>
+                {copy.code.downloadXyz} · {guide.minimalStructure.filename}
+              </a>
+            </p>
+            <pre className="large-code-block"><code>{guide.minimalExample}</code></pre>
+            <h3>{copy.code.driverTest}</h3>
+            <pre><code>{guide.driverTest}</code></pre>
+            <p>{localized(guide, "DriverResult", language)}</p>
+          </section>
+
+          <section id="principle" className="guide-section">
+            <h2>{copy.code.principle}</h2>
+            <p>{localized(guide, "PrincipleText", language)}</p>
+            <MathDisplay kind="assignment" />
           </section>
 
           <section id="actions" className="guide-section">
@@ -1558,75 +1470,6 @@ function ReactiveVoronoiPage({ copy, language }) {
             </div>
           </section>
 
-          <section id="keywords" className="guide-section">
-            <h2>{copy.code.keywords}</h2>
-            <div className="table-scroll">
-              <table className="guide-table keyword-table">
-                <thead>
-                  <tr>
-                    <th>{copy.code.keyword}</th>
-                    <th>{copy.code.appliesTo}</th>
-                    <th>{copy.code.meaning}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guide.keywords.map((keyword) => (
-                    <tr key={keyword.keyword}>
-                      <td>
-                        <code>{keyword.keyword}</code>
-                      </td>
-                      <td>{localized(keyword, "Actions", language)}</td>
-                      <td>{localized(keyword, "Description", language)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="reference-guidance">
-              <h3>{localized(guide, "ReferenceTitle", language)}</h3>
-              <p>{localized(guide, "ReferenceText", language)}</p>
-              <ol className="guide-list">
-                {guide.referenceGuidance.map((item) => (
-                  <li key={item.text}>{localized(item, "Text", language)}</li>
-                ))}
-              </ol>
-            </div>
-            <div className="kappa-guidance">
-              <h3>{localized(guide, "KappaTitle", language)}</h3>
-              <p>{localized(guide, "KappaText", language)}</p>
-              <ul className="guide-list">
-                {guide.kappaGuidance.map((item) => (
-                  <li key={item.text}>{localized(item, "Text", language)}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="nlist-guidance">
-              <h3>{localized(guide, "NlistTitle", language)}</h3>
-              <p>{localized(guide, "NlistText", language)}</p>
-              <MathDisplay kind="cutoff" />
-              <p>{localized(guide, "NlistEstimateText", language)}</p>
-              <ol className="guide-list">
-                {guide.nlistGuidance.map((item) => (
-                  <li key={item.text}>{localized(item, "Text", language)}</li>
-                ))}
-              </ol>
-              <p><a href="#water-execution">{copy.code.waterExecution}</a></p>
-            </div>
-          </section>
-
-          <section id="quick-start" className="guide-section">
-            <h2>{copy.code.minimalExample}</h2>
-            <p>{localized(guide, "ExampleText", language)}</p>
-            <StructureExample
-              structure={guide.minimalStructure}
-              copy={copy}
-              language={language}
-            />
-            <pre className="large-code-block">
-              <code>{guide.minimalExample}</code>
-            </pre>
-          </section>
-
           <section id="case-studies" className="guide-section case-studies-section">
             <h2>{copy.code.caseStudies}</h2>
             <ol className="case-index">
@@ -1639,28 +1482,23 @@ function ReactiveVoronoiPage({ copy, language }) {
 
             {guide.cases.map((caseStudy) => (
               <article id={caseStudy.id} className="case-study" key={caseStudy.id}>
-                <p className="case-number">{caseStudy.number}</p>
                 <h3>{localized(caseStudy, "Title", language)}</h3>
-                <p className="case-question">{localized(caseStudy, "Question", language)}</p>
-
-                <h4>{copy.code.caseSetup}</h4>
                 <p>{localized(caseStudy, "Setup", language)}</p>
 
-                <h4>{copy.code.referenceChoice}</h4>
-                <p>{localized(caseStudy, "ReferenceText", language)}</p>
-                <ReferenceTable
-                  rows={caseStudy.referenceRows}
-                  copy={copy}
-                  language={language}
-                />
-
                 {caseStudy.structure && (
-                  <StructureExample
-                    structure={caseStudy.structure}
-                    copy={copy}
-                    language={language}
-                    heading="h4"
-                  />
+                  <p>
+                    <a href={caseStudy.structure.href} download>
+                      {copy.code.downloadXyz} · {caseStudy.structure.filename}
+                    </a>
+                  </p>
+                )}
+
+                {caseStudy.referenceRows && (
+                  <>
+                    <h4>{copy.code.referenceChoice}</h4>
+                    <p>{localized(caseStudy, "ReferenceText", language)}</p>
+                    <ReferenceTable rows={caseStudy.referenceRows} copy={copy} language={language} />
+                  </>
                 )}
 
                 <h4>{copy.code.currentInput}</h4>
@@ -1713,49 +1551,34 @@ function ReactiveVoronoiPage({ copy, language }) {
             ))}
           </section>
 
+          <section id="keywords" className="guide-section">
+            <h2>{copy.code.keywords}</h2>
+            <div className="table-scroll">
+              <table className="guide-table keyword-table">
+                <thead>
+                  <tr>
+                    <th>{copy.code.keyword}</th>
+                    <th>{copy.code.appliesTo}</th>
+                    <th>{copy.code.meaning}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {guide.keywords.map((keyword) => (
+                    <tr key={keyword.keyword}>
+                      <td>
+                        <code>{keyword.keyword}</code>
+                      </td>
+                      <td>{localized(keyword, "Actions", language)}</td>
+                      <td>{localized(keyword, "Description", language)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <section id="validation" className="guide-section">
             <h2>{copy.code.outputValidation}</h2>
-            <h3>{copy.code.legacyMapping}</h3>
-            <div className="table-scroll">
-              <table className="guide-table">
-                <thead>
-                  <tr>
-                    <th>{copy.code.legacyAction}</th>
-                    <th>{copy.code.currentAction}</th>
-                    <th>{copy.code.translation}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guide.legacyMappings.map((mapping) => (
-                    <tr key={mapping.legacy}>
-                      <td><code>{mapping.legacy}</code></td>
-                      <td><code>{mapping.current}</code></td>
-                      <td>{localized(mapping, "Detail", language)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <h3>{copy.code.expectedOutput}</h3>
-            <div className="table-scroll">
-              <table className="guide-table">
-                <thead>
-                  <tr>
-                    <th>{copy.code.state}</th>
-                    <th>{copy.code.expectation}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guide.outputRows.map((row) => (
-                    <tr key={row.state}>
-                      <td>{localized(row, "State", language)}</td>
-                      <td>{localized(row, "Expectation", language)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <h3 className="subsection-heading">{copy.code.validationChecklist}</h3>
             <ol className="guide-list">
               {guide.validation.map((item) => (
                 <li key={item.text}>{localized(item, "Text", language)}</li>
@@ -1765,14 +1588,7 @@ function ReactiveVoronoiPage({ copy, language }) {
 
           <section id="performance" className="guide-section">
             <h2>{copy.code.performance}</h2>
-            <h3>{copy.code.scaling}</h3>
-            <ul className="guide-list">
-              {guide.performance.map((item) => (
-                <li key={item.text}>{localized(item, "Text", language)}</li>
-              ))}
-            </ul>
-            <p>{localized(guide, "LaunchNote", language)}</p>
-            <ExternalLink href={guide.launchDocsHref}>{copy.code.launchDocs}</ExternalLink>
+            <p>{localized(guide, "PerformanceText", language)}</p>
             <h3 className="subsection-heading" id="benchmark-title">
               {localized(guide.performanceBenchmark, "Title", language)}
             </h3>
@@ -1807,12 +1623,6 @@ function ReactiveVoronoiPage({ copy, language }) {
             <ExternalLink href={guide.performanceBenchmark.source.href}>
               {localized(guide.performanceBenchmark.source, "Label", language)}
             </ExternalLink>
-            <h3 className="subsection-heading">{copy.code.limitations}</h3>
-            <ul className="guide-list">
-              {guide.limitations.map((item) => (
-                <li key={item.text}>{localized(item, "Text", language)}</li>
-              ))}
-            </ul>
           </section>
 
           <section id="references" className="guide-section">

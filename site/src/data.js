@@ -89,62 +89,27 @@ export const reactiveVoronoiGuide = {
   title: "Reactive Soft-Voronoi Collective Variables",
   zhTitle: "Reactive Soft-Voronoi 集体变量",
   summary:
-    "Follow changing proton and ion identities with three PLUMED CVs for coordination, separation, and position. PLUMED's 2.11 development branch offers shared CPU evaluation and an optional CUDA backend. The 58-water autoionization case shows how to load the plugin, select a backend, and test buffered neighbor lists.",
+    "Compute proton-transfer CVs in PLUMED with three Actions for coordination, separation, and position. Start with two water molecules, then apply the same definitions to a 58-water autoionization example on CPU or CUDA.",
   zhSummary:
-    "用 PLUMED 的三个 CV 描述配位、分离与位置，追踪不断变化的质子与离子身份。PLUMED 2.11 开发版支持共享 CPU 求值和可选的 CUDA 后端。58 水自解离案例演示如何加载插件、选择后端并验证带缓冲的邻居列表。",
+    "用 PLUMED 的三个 Action 描述质子转移中的配位、分离与位置。先用两个水分子跑通，再把相同方法用于 58 水自解离，并选择 CPU 或 CUDA 求值。",
   links: [
     {
-      label: "Official PLUMED source · master",
-      zhLabel: "PLUMED 官方源码 · master",
+      label: "Official PLUMED source",
+      zhLabel: "PLUMED 官方源码",
       href: "https://github.com/plumed/plumed2/tree/master",
-    },
-    {
-      label: "Base Actions · PR #1442",
-      zhLabel: "基础 Action · PR #1442",
-      href: "https://github.com/plumed/plumed2/pull/1442",
-    },
-    {
-      label: "CPU/CUDA backends · PR #1645",
-      zhLabel: "CPU/CUDA 后端 · PR #1645",
-      href: "https://github.com/plumed/plumed2/pull/1645",
-    },
-    {
-      label: "GPU launch scheduling · PR #1652",
-      zhLabel: "GPU 提前启动 · PR #1652",
-      href: "https://github.com/plumed/plumed2/pull/1652",
     },
   ],
   cudaReadmeHref:
     "https://github.com/plumed/plumed2/blob/master/plugins/reactive-voronoi-cuda/README.md",
   loadHref: "https://www.plumed.org/doc-master/user-doc/html/LOAD/",
-  regtestHref:
-    "https://github.com/plumed/plumed2/tree/master/regtest/basic/rt-reactive-voronoi",
-  principleSteps: [
-    {
-      text: "Choose CENTERS from atoms that can receive a transferable atom, commonly O or N in proton-transfer systems.",
-      zhText: "从可能接收可转移原子的原子中定义 CENTERS；在质子转移体系中通常是 O 或 N。",
-    },
-    {
-      text: "Put only transferable atoms in ASSIGNED. Each one is distributed continuously across every CENTER by a distance softmax.",
-      zhText: "ASSIGNED 只包含可转移原子；每个原子通过基于距离的 softmax 在全部 CENTER 之间连续分配。",
-    },
-    {
-      text: "Declare the intended occupancy of every CENTER in REFERENCE, in exactly the same order as CENTERS.",
-      zhText: "在 REFERENCE 中按 CENTERS 的同一顺序，明确写出每个 CENTER 的目标占据数。",
-    },
-    {
-      text: "Reduce the same occupancy defects into activity, separation, or position only after checking representative neutral, transition, product, and multi-defect frames.",
-      zhText: "先检查中性态、过渡态、产物态和多缺陷代表构型，再把同一组占据数缺陷约化为活性、分离程度或空间位置。",
-    },
-  ],
   principleText:
-    "For center i and assigned atom j, a normalized distance softmax defines the assignment weight. Summing the weights gives the smooth occupancy, and subtracting the declared reference gives the coordination defect. The defects follow proton identity through Grotthuss transfer without tagging one permanent H₃O⁺ or OH⁻ molecule. They are geometric reaction descriptors, not formal electronic charges.",
+    "Each ASSIGNED atom is distributed among CENTERS with distance-based weights. The smooth occupancy nᵢ counts the weight received by center i. Subtracting its reference νᵢ gives the coordination defect qᵢ, so the CV can follow an ion as its host changes.",
   zhPrincipleText:
-    "对中心 i 和待归属原子 j，归一化的距离 softmax 给出归属权重；权重求和得到平滑占据数，再减去指定参考值得到配位缺陷。该缺陷可在 Grotthuss 质子转移中追踪不断变化的离子身份，无需指定某个永久的 H₃O⁺ 或 OH⁻ 分子。它是几何反应描述符，不等同于严格的电子电荷。",
+    "每个 ASSIGNED 原子按距离权重分配给各 CENTER。中心 i 收到的权重之和是平滑占据数 nᵢ，减去参考占据数 νᵢ 得到配位缺陷 qᵢ。因此即使离子载体发生变化，CV 也能跟踪该缺陷。",
   installText:
-    "Build the official PLUMED master branch for the 2.11 development version shown here. The three CV Actions, shared CPU and CUDA backends (PR #1645), and early GPU launch (PR #1652) have all merged into master. The latest stable release when this guide was updated was 2.10.2. The CPU examples use the built-in colvar module directly.",
+    "The examples use the official PLUMED 2.11 development build (master). The Actions are included in the colvar module. Enable the opes module if you plan to run the optional bias examples.",
   zhInstallText:
-    "本教程使用官方 master 的 2.11 开发版。三个 CV Action、共享 CPU 与 CUDA 后端（PR #1645），以及 GPU 提前启动（PR #1652）均已合入主线。本指南更新时的最新稳定发行版为 2.10.2。CPU 示例直接使用内置的 colvar 模块。",
+    "示例使用官方 PLUMED 2.11 开发版（master）。三个 Action 属于 colvar 模块。如需运行后文可选的偏置示例，请启用 opes 模块。",
   runtimeInstall: `git clone --branch master --single-branch https://github.com/plumed/plumed2.git
 cd plumed2
 prefix="$HOME/.local/plumed-2.11-voronoi"
@@ -153,22 +118,18 @@ make -j4
 make install
 export PATH="$prefix/bin:$PATH"`,
   cudaInstallText:
-    "On Linux with the NVIDIA CUDA toolkit, build the optional FP64 plugin from the same checkout against the installed PLUMED. Set CUDA_ARCH for the target GPU (sm_86 for RTX 3090, sm_70 for V100, or sm_80 for A100). Run plumed driver and the MD engine with that same PLUMED build. The final command prints the LOAD line to put before the first Voronoi Action in plumed.dat.",
+    "For CUDA on Linux, build the plugin with the NVIDIA CUDA toolkit against the PLUMED installation you will run. Select the target architecture, for example sm_86 for RTX 3090 or sm_80 for A100. Add the printed LOAD line to plumed.dat before the Voronoi Actions.",
   zhCudaInstallText:
-    "在装有 NVIDIA CUDA Toolkit 的 Linux 环境中，从同一份源码构建可选 FP64 插件，编译时指定刚安装的 PLUMED。按目标 GPU 设置 CUDA_ARCH，例如 RTX 3090 用 sm_86、V100 用 sm_70、A100 用 sm_80。plumed driver 和 MD 引擎应使用同一 PLUMED 构建。最后一条命令会输出 LOAD 指令，将它放在 plumed.dat 的第一条 Voronoi Action 之前。",
+    "Linux 上使用 CUDA 时，用 NVIDIA CUDA Toolkit 为实际运行的 PLUMED 构建插件。按 GPU 选择架构，例如 RTX 3090 用 sm_86、A100 用 sm_80。将末尾输出的 LOAD 指令放到 plumed.dat 的 Voronoi Action 之前。",
   cudaInstall: `make -C plugins/reactive-voronoi-cuda PLUMED="$prefix/bin/plumed" CUDA_ARCH=sm_86
 install -m 755 plugins/reactive-voronoi-cuda/libReactiveVoronoiCuda.so "$prefix/lib/"
 printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
-  driverTestText:
-    "Save the input from the minimal water example as plumed.dat and download its two-water.xyz. The XYZ coordinates and the box below are both in Å.",
-  zhDriverTestText:
-    "将下方最小水示例的输入保存为 plumed.dat，并下载 two-water.xyz。XYZ 坐标和下面给定的盒长都以 Å 为单位。",
   driverTest: `plumed driver --plumed plumed.dat --ixyz two-water.xyz \\
   --length-units A --box 12.028,12.028,12.028`,
   installCaution:
-    "Use the same PLUMED kernel in plumed driver and the MD engine. For an engine linked at runtime, point PLUMED_KERNEL to libplumedKernel.so from the selected installation and check the startup log. OPES is enabled here for the bias examples. A successful first driver run checks parsing and CV evaluation on the supplied frame. Validate derivatives and the bias on representative frames before sampling.",
+    "Use the same PLUMED build for driver and the MD engine. If the engine loads PLUMED at runtime, point PLUMED_KERNEL to that installation's libplumedKernel.so.",
   zhInstallCaution:
-    "让 plumed driver 和 MD 引擎使用同一个 PLUMED kernel。若引擎在运行时链接 PLUMED，将 PLUMED_KERNEL 指向所选安装的 libplumedKernel.so，并核对启动日志。这里启用 OPES 供后文偏置示例使用。首次 driver 运行用于检查输入和构型上的 CV 求值。开始采样前，还需在代表性构型上验证导数与偏置。",
+    "driver 和 MD 引擎使用同一套 PLUMED。若引擎在运行时加载 PLUMED，将 PLUMED_KERNEL 指向该安装的 libplumedKernel.so。",
   actions: [
     {
       name: "VORONOI_COORDINATION",
@@ -177,9 +138,9 @@ printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
       purpose: "How much reactive coordination-defect activity is present?",
       zhPurpose: "体系中存在多少反应性配位缺陷？",
       description:
-        "Use POWER=1 when the sign of a protonation coordinate must be preserved, as in glycine sₚ. Use POWER=2 for nonnegative defect activity, as in the water self-ion number sₐ. SIGN and SELECT restrict which defects contribute; COEFFICIENTS distinguishes chemically different centers.",
+        "Sum signed defects for a protonation coordinate or sum their squares to measure defect activity.",
       zhDescription:
-        "需要保留质子化坐标的正负号时使用 POWER=1，例如甘氨酸 sₚ；描述非负缺陷活性时使用 POWER=2，例如水自解离离子数 sₐ。SIGN 与 SELECT 限定参与计算的缺陷，COEFFICIENTS 用于区分不同化学中心。",
+        "对缺陷求有符号和可描述质子化，对缺陷平方求和可描述缺陷活性。",
     },
     {
       name: "VORONOI_DISTANCE",
@@ -188,9 +149,9 @@ printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
       purpose: "How far apart are correlated coordination defects?",
       zhPurpose: "相关配位缺陷彼此分离多远？",
       description:
-        "Use GROUP1 alone for unique pairs within a pool, such as H₃O⁺–OH⁻ separation among water O atoms. Add GROUP2 for cross terms, such as water–glycine distances. The result naturally goes to zero when the defects disappear and is therefore not a normalized geometric distance.",
+        "Weight inter-center distances by the corresponding defects. The value tends to zero when the defects disappear.",
       zhDescription:
-        "只设置 GROUP1 可计算同一候选池内的唯一配对，例如水 O 中 H₃O⁺–OH⁻ 的分离；再添加 GROUP2 可构建跨组项，例如水–甘氨酸距离。缺陷消失时输出自然趋近零，因此它不是归一化的几何距离。",
+        "用配位缺陷对中心间距离加权。缺陷消失时，坐标趋近零。",
     },
     {
       name: "VORONOI_POSITION",
@@ -199,235 +160,114 @@ printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
       purpose: "Where is a selected defect in a declared Cartesian frame?",
       zhPurpose: "指定缺陷在明确的笛卡尔参考系中位于何处？",
       description:
-        "Use a physical AXIS and fixed ORIGIN to replace legacy atom-index moments. SIGN separates H₃O⁺ and OH⁻, ABSOLUTE folds two equivalent slab sides, and NORMALIZE returns a conditional mean position only when the selected defect is guaranteed to remain present.",
+        "Project the selected defects along a Cartesian axis relative to a fixed origin, for example a slab midplane.",
       zhDescription:
-        "以真实 AXIS 和固定 ORIGIN 取代旧代码中的原子序号矩。SIGN 区分 H₃O⁺ 与 OH⁻，ABSOLUTE 可折叠 slab 两侧的等价界面；只有在指定缺陷始终存在时，才可用 NORMALIZE 得到条件平均位置。",
+        "沿笛卡尔轴求所选缺陷相对于固定原点的位置，例如离子在界面法向上相对于液膜中面的位置。",
     },
   ],
   keywords: [
     {
-      keyword: "CENTERS",
+      keyword: "CENTERS · ASSIGNED",
       actions: "All",
       zhActions: "全部",
-      description: "Atoms that can receive the smooth assignment.",
-      zhDescription: "可接收平滑归属的候选中心原子。",
-    },
-    {
-      keyword: "ASSIGNED",
-      actions: "All",
-      zhActions: "全部",
-      description: "Transferable atoms distributed across CENTERS.",
-      zhDescription: "在 CENTERS 之间进行分配的可转移原子。",
-    },
-    {
-      keyword: "KAPPA",
-      actions: "All",
-      zhActions: "全部",
-      description:
-        "Positive assignment sharpness in inverse PLUMED length units: larger values approach a hard nearest-center assignment, while smaller values distribute weight more smoothly among nearby centers.",
-      zhDescription:
-        "正的归属陡峭度，单位为 PLUMED 长度单位的倒数：数值越大越接近最近中心的硬归属，数值越小则越平滑地在邻近中心之间分配权重。",
+      description: "Disjoint atom lists. In water, use O as centers and transferable H as assigned atoms.",
+      zhDescription: "两组原子不得重叠。对水，通常用 O 作中心、可转移的 H 作待归属原子。",
     },
     {
       keyword: "REFERENCE",
       actions: "All",
       zhActions: "全部",
-      description:
-        "The declared baseline occupancy νᵢ: one value broadcasts to every CENTER, or a vector follows CENTERS in exactly the same order.",
-      zhDescription:
-        "人为定义的基准占据数 νᵢ：一个数会广播到全部 CENTER；向量则必须与 CENTERS 保持完全相同的顺序。",
+      description: "Baseline occupancy of the atoms in ASSIGNED. One value applies to every center. For mixed sites, give one value per center in CENTERS order.",
+      zhDescription: "各中心在参考态下占据的 ASSIGNED 原子数。单个值适用于全部中心；混合位点按 CENTERS 顺序逐一指定。",
     },
     {
-      keyword: "BACKEND",
+      keyword: "KAPPA",
       actions: "All",
       zhActions: "全部",
-      description:
-        "CPU is the default and shares compatible assignment work. CUDA requires a loaded plugin, one MPI rank, and an axis-aligned orthorhombic box or NOPBC. An explicit CUDA request reports an error if it cannot select the GPU. AUTO checks those conditions, selects CUDA if available, and otherwise logs the reason for choosing CPU.",
-      zhDescription:
-        "CPU 为默认后端，兼容的 Action 会共用归属计算。CUDA 需要先加载插件，并使用单 MPI rank，支持盒轴与坐标轴对齐的正交周期盒以及 NOPBC。显式指定 CUDA 时，无法选择 GPU 就会报错。AUTO 在条件满足时选用 CUDA，否则转用 CPU 并记录原因。",
-    },
-    {
-      keyword: "NO_SHARE",
-      actions: "All",
-      zhActions: "全部",
-      description:
-        "Use with BACKEND=CPU for an independent CPU reference. Add it to every Voronoi Action involved in the comparison.",
-      zhDescription:
-        "与 BACKEND=CPU 搭配，获得逐 Action 独立求值的 CPU 基准。对比时应给参与计时的每条 Voronoi Action 都加上此标志。",
+      description: "Positive inverse length. Larger values favor the nearest center. Smaller values give smoother weights through proton transfer. Test state resolution and force smoothness before biasing.",
+      zhDescription: "正值，单位为长度的倒数。越大越接近最近中心归属，越小则质子转移时的权重变化越平滑。偏置前应验证状态分辨率和力的平滑性。",
     },
     {
       keyword: "LOAD FILE",
       actions: "Input directive",
       zhActions: "独立指令",
-      description:
-        "Load libReactiveVoronoiCuda.so once before the Voronoi Actions. When migrating from the earlier fork, remove CUDA_LIBRARY from the Action and pass the plugin path to LOAD. AUTO uses CPU if no plugin was loaded. A bad LOAD path fails at load time.",
-      zhDescription:
-        "在 Voronoi Action 之前用 LOAD 加载一次 libReactiveVoronoiCuda.so。从早期 fork 迁移时，删去 Action 内的 CUDA_LIBRARY，把插件路径交给 LOAD。省略 LOAD 时 AUTO 会使用 CPU。若 LOAD 路径写错，PLUMED 会在加载阶段报错。",
+      description: "Load the CUDA plugin once before the Voronoi Actions. Omit for CPU-only inputs. If a supplied path is invalid, PLUMED stops at LOAD.",
+      zhDescription: "在 Voronoi Action 之前加载一次 CUDA 插件。只用 CPU 时可省略。若指定的路径无效，PLUMED 会在 LOAD 处停止。",
     },
     {
-      keyword: "NLIST · NL_CUTOFF · NL_SKIN · NL_STRIDE",
+      keyword: "BACKEND",
       actions: "All",
       zhActions: "全部",
-      description:
-        "NLIST enables assignment truncation on CPU or CUDA. Supply NL_CUTOFF and NL_STRIDE. At a stride above one, use a positive NL_SKIN to allow early rebuilds when atoms or the box move.",
-      zhDescription:
-        "NLIST 在 CPU 或 CUDA 上启用归属截断，须同时指定 NL_CUTOFF 和 NL_STRIDE。重建间隔大于 1 时，可用正的 NL_SKIN 在原子位移或盒子变化时触发提前重建。",
+      description: "CPU is the default. CUDA requires the plugin, one MPI rank, and an axis-aligned orthorhombic box or NOPBC. CUDA reports an error if unavailable. AUTO uses CUDA when supported and otherwise logs a CPU fallback.",
+      zhDescription: "默认 CPU。CUDA 需要已加载的插件、单 MPI rank，以及坐标轴对齐的正交周期盒或 NOPBC。CUDA 不可用时显式请求会报错，AUTO 会回退到 CPU 并记录原因。",
     },
     {
-      keyword: "SELECT · COEFFICIENTS · POWER · SIGN",
+      keyword: "NO_SHARE",
+      actions: "All",
+      zhActions: "全部",
+      description: "Disable sharing between compatible Actions. Use with BACKEND=CPU on each Action for independent CPU benchmarking.",
+      zhDescription: "关闭兼容 Action 之间的计算共享。如需测量独立 CPU 基准，在每条参与对比的 Action 上与 BACKEND=CPU 搭配。",
+    },
+    {
+      keyword: "NLIST · NL_CUTOFF",
+      actions: "All",
+      zhActions: "全部",
+      description: "Truncate center–assigned pairs on CPU or CUDA and renormalize over retained centers. Set a positive NL_CUTOFF in PLUMED length units and keep at least one center per assigned atom. Without NLIST, use all pairs.",
+      zhDescription: "在 CPU 或 CUDA 上按距离截断中心与待归属原子配对，再对保留的中心归一化。NL_CUTOFF 是以 PLUMED 长度单位给出的正值，每个待归属原子至少须保留一个中心。不写 NLIST 时使用全配对。",
+    },
+    {
+      keyword: "NL_STRIDE · NL_SKIN",
+      actions: "All",
+      zhActions: "全部",
+      description: "With NLIST, set NL_STRIDE to a positive rebuild interval in steps. Above one, NL_SKIN adds a buffer in the same length units as the cutoff; motion exceeding half the skin or a box change triggers an early rebuild. CVs and forces use NL_CUTOFF. In replica exchange, the list must be rebuilt at exchange steps.",
+      zhDescription: "启用 NLIST 时必须指定 NL_STRIDE，以正整数给出重建步数间隔。间隔大于 1 时可用正的 NL_SKIN 扩大候选半径，长度单位与截断相同；位移超过一半缓冲厚度或周期盒变化时提前重建。计算 CV 和力时仍用 NL_CUTOFF 截断。副本交换时，交换步须重建邻表。",
+    },
+    {
+      keyword: "SELECT · COEFFICIENTS · POWER",
       actions: "COORDINATION",
       zhActions: "COORDINATION",
-      description: "Choose defects and their scalar reduction.",
-      zhDescription: "选择参与约化的缺陷并定义标量约化方式。",
+      description: "SELECT chooses centers. Supply one coefficient or a value per selected center in order. POWER=1 sums signed defects and POWER=2 sums squared defects.",
+      zhDescription: "用 SELECT 选择中心。系数可用单个值，也可按所选中心顺序逐一指定。POWER=1 对缺陷求有符号和，POWER=2 对缺陷平方求和。",
     },
     {
       keyword: "GROUP1 · GROUP2",
       actions: "DISTANCE",
       zhActions: "DISTANCE",
-      description: "Explicit, nonempty center subsets for within-group or cross-group pairs.",
-      zhDescription: "明确且非空的中心子集，用于构建组内或跨组配对。",
+      description: "GROUP1 alone sums unique pairs within one group. Add a disjoint GROUP2 to sum cross-group pairs. NLIST only affects assignment pairs.",
+      zhDescription: "只写 GROUP1 时对组内各配对求和；加入与其不重叠的 GROUP2 时计算跨组配对。NLIST 只影响原子归属配对。",
+    },
+    {
+      keyword: "SIGN",
+      actions: "COORDINATION · POSITION",
+      zhActions: "COORDINATION · POSITION",
+      description: "Use ALL, POSITIVE, or NEGATIVE to select defects by sign.",
+      zhDescription: "用 ALL、POSITIVE 或 NEGATIVE 选择全部、正或负配位缺陷。",
     },
     {
       keyword: "SELECT · AXIS · ORIGIN",
       actions: "POSITION",
       zhActions: "POSITION",
-      description: "Choose defect hosts and the fixed Cartesian reference.",
-      zhDescription: "选择缺陷载体和固定的笛卡尔参考。",
+      description: "Choose defect hosts, a Cartesian axis (X, Y, or Z), and a fixed origin in PLUMED length units.",
+      zhDescription: "选择缺陷载体、笛卡尔轴（X、Y 或 Z）和固定原点。原点使用 PLUMED 长度单位。",
     },
     {
-      keyword: "SIGN · ABSOLUTE · NORMALIZE · TOLERANCE",
+      keyword: "ABSOLUTE · NORMALIZE · TOLERANCE",
       actions: "POSITION",
       zhActions: "POSITION",
-      description: "Control defect sign, spatial magnitude, normalization, and fail-closed threshold.",
-      zhDescription: "控制缺陷正负、空间位移形式、归一化及失效关闭阈值。",
+      description: "ABSOLUTE folds both sides of the origin. NORMALIZE divides by the selected defect weight and stops if that weight is below TOLERANCE.",
+      zhDescription: "ABSOLUTE 将原点两侧折叠。NORMALIZE 除以所选缺陷的总权重，低于 TOLERANCE 时停止计算。",
     },
     {
       keyword: "NOPBC · SERIAL",
       actions: "All",
       zhActions: "全部",
-      description:
-        "NOPBC uses direct coordinate differences and therefore requires a consistent unwrapped image convention. SERIAL repeats work per MPI rank for debugging only.",
-      zhDescription:
-        "NOPBC 使用直接坐标差，因此要求输入坐标采用一致的展开镜像约定；SERIAL 仅用于调试，会在各 MPI rank 重复计算。",
-    },
-  ],
-  referenceTitle: "Choosing REFERENCE from the baseline chemical state",
-  zhReferenceTitle: "如何从基准化学态设置 REFERENCE",
-  referenceText:
-    "REFERENCE supplies νᵢ in qᵢ=nᵢ−νᵢ. It is not inferred from element names or bonding: the user declares the intended occupancy of the transferable ASSIGNED atoms around every CENTER. One number is concise only when all centers share the same baseline occupancy; chemically different centers require one value per center.",
-  zhReferenceText:
-    "REFERENCE 给出 qᵢ=nᵢ−νᵢ 中的 νᵢ。程序不会根据元素名称或成键关系自动推断它；用户需要声明基准化学态下，每个 CENTER 周围应归属多少个可转移的 ASSIGNED 原子。只有当所有中心具有相同基准占据数时，单个数值才适合广播；化学环境不同的中心必须逐一给值。",
-  referenceGuidance: [
-    {
-      text: "Choose a chemically explicit baseline state, then count only atoms included in ASSIGNED. Hydrogens that are present in the coordinate file but excluded from ASSIGNED, such as glycine C–H atoms here, do not contribute to nᵢ or REFERENCE.",
-      zhText:
-        "先明确基准化学态，再只统计纳入 ASSIGNED 的原子。坐标文件中存在但未纳入 ASSIGNED 的氢，例如本例甘氨酸的 C–H，不参与 nᵢ，也不计入 REFERENCE。",
-    },
-    {
-      text: "REFERENCE=2 broadcasts 2 to every CENTER. Thus two water O centers use the internal vector (2,2), and 58 water O centers use 58 copies of 2; the input is short because the sites are chemically equivalent, not because only one center exists.",
-      zhText:
-        "REFERENCE=2 会把 2 广播到每个 CENTER。因此两个水 O 的内部向量是 (2,2)，58 个水 O 则得到 58 个 2；写法简短是因为这些位点化学等价，并不是因为体系只有一个中心。",
-    },
-    {
-      text: "For mixed sites, provide one value per CENTER in CENTERS order and reorder the vector whenever CENTERS is reordered. Fractional values are allowed when the model deliberately shares a baseline occupancy over symmetry-equivalent sites.",
-      zhText:
-        "对混合位点，应按 CENTERS 的顺序为每个中心给出一个数；只要 CENTERS 重排，REFERENCE 也必须同步重排。当模型需要在对称等价位点之间共享基准占据时，可以使用分数。",
-    },
-    {
-      text: "As a baseline sanity check, Σᵢνᵢ should equal Nassigned when the intended reference state has zero total coordination defect. If not, Σᵢqᵢ has a fixed offset; that may be intentional, but it must be stated and validated.",
-      zhText:
-        "基准检查中，若目标参考态的总配位缺陷应为零，则 Σᵢνᵢ 应等于 Nassigned；否则 Σᵢqᵢ 会带有固定偏移。该偏移可以是有意设计，但必须明确说明并验证。",
-    },
-  ],
-  kappaTitle: "Choosing KAPPA for monitoring and sampling",
-  zhKappaTitle: "如何为监测与采样选择 KAPPA",
-  kappaText:
-    "KAPPA controls the tradeoff between chemical-state resolution and CV smoothness. It is a model parameter to validate on the target system, not a universal constant to copy from an example.",
-  zhKappaText:
-    "KAPPA 控制化学状态分辨率与 CV 平滑性之间的取舍。它是需要针对目标体系验证的模型参数，并不是可以从示例中直接照搬的通用常数。",
-  kappaGuidance: [
-    {
-      text: "Monitoring and structural diagnosis: a larger KAPPA makes one nearby CENTER dominate, so the output approaches a discrete proton assignment. This is useful when printing sharper state labels or locating an established defect, but host switching can become steeper and noisier.",
-      zhText:
-        "监测与结构诊断：较大的 KAPPA 使最近的 CENTER 占据主导，输出更接近离散的质子归属，适合打印较清晰的状态标签或定位已经形成的缺陷；代价是载体切换会更陡峭，也可能更噪。",
-    },
-    {
-      text: "Biased sampling: a smaller KAPPA shares the assignment over nearby CENTERS and usually produces smoother CV and bias-force changes through proton transfer. If it is too small, however, neutral and ionized basins can become blurred.",
-      zhText:
-        "偏置采样：较小的 KAPPA 会在邻近 CENTER 之间分摊归属，通常可使质子转移过程中的 CV 与偏置力变化更平滑；但若过小，中性态与离子态盆地会被过度模糊。",
-    },
-    {
-      text: "Practical choice: scan several values on neutral, transition, product, and host-switching frames. Confirm state separation, continuity, and analytical derivatives before biasing. The paper examples use KAPPA=5 for smoother sampling and KAPPA=100 for sharper structural diagnosis, but these values are system-specific.",
-      zhText:
-        "实际选择：在中性态、过渡态、产物态和载体切换构型上扫描多个数值；施加偏置前检查状态区分、连续性与解析导数。论文示例使用 KAPPA=5 进行较平滑采样、使用 KAPPA=100 做较尖锐的结构诊断，但这些数值只适用于对应体系。",
-    },
-  ],
-  nlistTitle: "Choosing NL_CUTOFF, NL_SKIN, and NL_STRIDE",
-  zhNlistTitle: "如何选择 NL_CUTOFF、NL_SKIN 与 NL_STRIDE",
-  nlistText:
-    "Omitting NLIST uses the exact full-pair definition; there is no hidden default cutoff. With NLIST, NL_CUTOFF is the true CENTER–ASSIGNED evaluation cutoff in the active PLUMED length units, NL_STRIDE controls scheduled list rebuilds, and optional NL_SKIN adds a Verlet buffer to the candidate list when NL_STRIDE is greater than one. NLIST changes only assignment candidates; it never removes GROUP1/GROUP2 center-center reduction pairs. None of these distances is a bond cutoff or a transferable water constant.",
-  zhNlistText:
-    "不写 NLIST 时使用精确的全配对定义，并不存在隐藏的默认截断距离。启用 NLIST 后，NL_CUTOFF 是当前 PLUMED 长度单位下真正参与求值的 CENTER–ASSIGNED 截断距离，NL_STRIDE 控制计划重建列表的步长；当 NL_STRIDE 大于 1 时，可选的 NL_SKIN 为候选列表增加 Verlet 缓冲。NLIST 只改变归属候选项，不会删除 GROUP1/GROUP2 的中心间约化配对。这些距离都不是成键截断，也不是可直接迁移的水体系常数。",
-  nlistEstimateText:
-    "For an initial screening estimate, let d_min be the nearest-center distance and R=NL_CUTOFF. Requiring the relative score at the cutoff to fall below a chosen tolerance ε gives the relation below. Smaller KAPPA spreads assignment weight farther and therefore usually requires a larger R. This estimate does not replace a convergence test because several omitted centers and force derivatives can accumulate error.",
-  zhNlistEstimateText:
-    "初步估算时，可令 d_min 为最近 CENTER 的距离、R=NL_CUTOFF，并要求截断边界处的相对权重低于选定容差 ε，得到下式。较小的 KAPPA 会把归属权重分布得更远，因此通常需要更大的 R。由于多个被截断 CENTER 及力导数的误差可能累积，这一估算不能代替收敛测试。",
-  nlistGuidance: [
-    {
-      text: "Build the reference with no NLIST and collect representative reactant, transition, product, host-switching, and distorted frames. For a non-water system, these frames—not chemical labels—define which CENTER–ASSIGNED distances can matter.",
-      zhText:
-        "先用不含 NLIST 的输入建立精确基准，并收集反应物、过渡态、产物、载体切换及畸变构型。对非水体系，真正决定截断范围的是这些构型中可能重要的 CENTER–ASSIGNED 距离，而不是体系的化学名称。",
-    },
-    {
-      text: "Set NL_STRIDE=1 and increase NL_CUTOFF over the labeled frames until both CV values and coordinate/box derivatives agree with exact mode within the accuracy required by the intended analysis or bias. Every ASSIGNED atom must retain at least one CENTER; otherwise the Action stops.",
-      zhText:
-        "先设 NL_STRIDE=1，在已标注构型上逐步增大 NL_CUTOFF，直到 CV 数值以及坐标/盒子导数都在目标分析或偏置所需精度内与精确模式一致。每个 ASSIGNED 原子必须至少保留一个 CENTER，否则 Action 会停止。",
-    },
-    {
-      text: "After converging NL_CUTOFF with NL_STRIDE=1, test NL_STRIDE>1 together with an explicit NL_SKIN. Candidates are retained out to NL_CUTOFF+NL_SKIN but evaluated at the true NL_CUTOFF; the list rebuilds early if an included atom moves by more than half the skin or if the periodic box changes.",
-      zhText:
-        "用 NL_STRIDE=1 收敛 NL_CUTOFF 后，再把 NL_STRIDE>1 与显式 NL_SKIN 配合测试。候选配对保留到 NL_CUTOFF+NL_SKIN，但仍在真实 NL_CUTOFF 内求值；若参与原子移动超过半个 skin，或周期盒发生变化，列表会提前重建。",
-    },
-    {
-      text: "Benchmark skin and stride together: a larger skin reduces rebuilds but retains more candidates. Replica-exchange runs require NL_STRIDE to divide the exchange stride. Report NL_CUTOFF, NL_SKIN, NL_STRIDE, convergence tolerances, and the exact-mode comparison.",
-      zhText:
-        "NL_SKIN 与 NL_STRIDE 应联合测试：更大的 skin 可减少重建次数，但会保留更多候选配对。副本交换计算要求 NL_STRIDE 能整除交换步长。最终应报告 NL_CUTOFF、NL_SKIN、NL_STRIDE、收敛容差及与精确模式的比较。",
-    },
-    {
-      text: "Prefer exact mode for small or moderate systems and for derivative validation. NLIST truncates and renormalizes the candidate set, so it remains an approximation even when the buffered membership update is displacement-safe.",
-      zhText:
-        "小型或中等体系以及导数验证应优先使用精确模式。NLIST 会截断并重新归一化候选集合，因此即使缓冲后的成员更新满足位移安全条件，它仍然属于近似算法。",
+      description: "NOPBC uses direct coordinate differences. Use consistent unwrapped coordinates. SERIAL repeats the work on each MPI rank for debugging.",
+      zhDescription: "NOPBC 使用直接坐标差，输入应保持一致的展开镜像。SERIAL 用于调试，会在各 MPI rank 重复计算。",
     },
   ],
   minimalStructure: {
     filename: "two-water.xyz",
     href: "/assets/reactive-voronoi/examples/two-water.xyz",
-    text:
-      "This standard XYZ contains two complete neutral water molecules in O–H–H order. It is an atom-index and REFERENCE teaching fixture, not an autoionization transition state. XYZ atom numbers follow the six coordinate lines after the two-line header.",
-    zhText:
-      "这个标准 XYZ 按 O–H–H 顺序包含两个完整的中性水分子，用于说明原子编号与 REFERENCE，而不是水自解离过渡态。XYZ 原子编号对应两行文件头之后六行坐标的先后顺序。",
-    xyz: `6
-Two neutral water molecules; atom order O H H O H H; cubic box 12.028 A
-O 10.338000 8.941000 3.203000
-H 9.920000 9.817000 3.189000
-H 9.608000 8.312000 3.405000
-O 6.467000 1.712000 3.340000
-H 5.935000 1.117000 2.786000
-H 5.900000 1.948000 4.101000`,
-    mappings: [
-      {
-        atoms: "1, 4",
-        selection: "WaterO · CENTERS",
-        zhSelection: "WaterO · 中心",
-        reference: "2 → (2, 2)",
-      },
-      {
-        atoms: "2, 3, 5, 6",
-        selection: "WaterH · ASSIGNED",
-        zhSelection: "WaterH · 待归属原子",
-        reference: "—",
-      },
-    ],
   },
   minimalExample: `UNITS LENGTH=A
 WaterO: GROUP ATOMS=1,4
@@ -439,27 +279,111 @@ st: VORONOI_DISTANCE CENTERS=WaterO ASSIGNED=WaterH KAPPA=5 REFERENCE=2 GROUP1=W
 PRINT ARG=sa,st FILE=COLVAR STRIDE=1
 DUMPDERIVATIVES ARG=sa,st FILE=DERIVATIVES STRIDE=1`,
   exampleText:
-    "Start with this exact full-pair monitor on a few labeled neutral, contact-pair, separated-pair, and proton-transfer frames. Replace the atom numbers with the topology actually read by PLUMED. Add a bias or NLIST only after values and analytical derivatives have been checked.",
+    "Download the two-water XYZ and save the input below as plumed.dat. The O atoms are 1 and 4, and both have REFERENCE=2.",
   zhExampleText:
-    "先在少量已标注的中性态、接触离子对、分离离子对和质子转移构型上，用这一精确全配对输入进行监测。原子编号必须替换为 PLUMED 实际读取拓扑中的编号；只有在数值与解析导数核验后，才能加入偏置或 NLIST。",
+    "下载两水 XYZ，将下方输入保存为 plumed.dat。两个 O 的编号为 1 和 4，参考占据数均为 2。",
+  driverResult:
+    "The box lengths and XYZ coordinates are in Å. This neutral frame gives sa and st close to zero in COLVAR. DERIVATIVES records the CV derivatives.",
+  zhDriverResult:
+    "盒长和 XYZ 坐标均以 Å 为单位。这个中性构型的 sa、st 在 COLVAR 中均接近零，DERIVATIVES 保存 CV 导数。",
   cases: [
     {
-      id: "glycine",
-      number: "01",
-      title: "Solvated glycine: distinguish four protonation states and three pathways",
-      zhTitle: "溶剂化甘氨酸：区分四种质子化状态与三条路径",
-      question:
-        "The scientific task is not simply to count ions. The coordinate pair must distinguish neutral [N], zwitterionic [Z], anionic glycine–H₃O⁺, and cationic glycine–OH⁻, while allowing both intramolecular and water-mediated proton transfer.",
-      zhQuestion:
-        "这里的科学任务不只是计数离子，而是用一对坐标区分中性型 [N]、两性离子型 [Z]、阴离子甘氨酸–H₃O⁺ 和阳离子甘氨酸–OH⁻，同时容纳分子内与水介导的质子转移。",
+      id: "water-autoionization",
+      title: "58 waters: detect ion formation and separation",
+      zhTitle: "58 水自解离：离子生成与分离",
       setup:
-        "Use every water O together with glycine N and the two carboxyl O atoms as CENTERS; use all transferable water, N–H, and carboxyl O–H atoms as ASSIGNED. The compact structure below starts from zwitterionic [Z] glycine and retains one complete water near the ammonium group and one near the carboxylate group. The C atoms and nontransferable C–H atoms remain in the file so that the molecular topology is readable.",
+        "Use the 58 O atoms as CENTERS and the 116 H atoms as ASSIGNED. REFERENCE=2 applies to each O. The group ranges assume O–H–H ordering. Adjust them to match your topology.",
       zhSetup:
-        "CENTERS 包含全部水 O、甘氨酸 N 和两个羧基 O；ASSIGNED 包含可转移的水 H、N–H 与羧基 O–H。下方紧凑结构从两性离子型 [Z] 甘氨酸出发，分别保留一个靠近铵基和一个靠近羧酸根的完整水分子。文件中同时保留 C 原子与不可转移的 C–H，便于读者核对分子拓扑。",
+        "用 58 个 O 作 CENTERS，116 个 H 作 ASSIGNED，每个 O 的 REFERENCE=2。下方编号以拓扑中的 O–H–H 顺序为例，请按实际原子顺序调整。",
+      code: `UNITS LENGTH=A
+
+WaterO: GROUP ATOMS=1-172:3
+WaterH: GROUP ATOMS=2-173:3,3-174:3
+
+sa: VORONOI_COORDINATION ...
+  CENTERS=WaterO ASSIGNED=WaterH
+  KAPPA=5 REFERENCE=2 POWER=2
+...
+st: VORONOI_DISTANCE ...
+  CENTERS=WaterO ASSIGNED=WaterH
+  KAPPA=8 REFERENCE=2 GROUP1=WaterO
+...
+
+PRINT ARG=sa,st FILE=COLVAR STRIDE=1`,
+      execution: {
+        title: "Run the same water CVs on CPU or GPU",
+        zhTitle: "在 CPU 或 GPU 上运行同一组水自解离 CV",
+        text:
+          "For CUDA or AUTO on a GPU, load the plugin once after UNITS and before the CVs. Use the path printed during installation or put the plugin in the run directory as shown here.",
+        zhText:
+          "用 CUDA 或 AUTO 在 GPU 上运行时，在 UNITS 之后、CV 之前加载一次插件。可用安装步骤输出的路径，也可像下例一样把插件放在运行目录。",
+        load: "LOAD FILE=./libReactiveVoronoiCuda.so",
+        optionsText:
+          "Add one line from the following block to both sa and st before their closing ellipses. Check the selected backend in the PLUMED log.",
+        zhOptionsText:
+          "从下面选一行，分别加在 sa 和 st 的结束省略号之前。通过 PLUMED 日志确认实际使用的后端。",
+        options: `# Full assignments
+BACKEND=CPU
+BACKEND=CPU NO_SHARE
+BACKEND=CUDA
+BACKEND=AUTO
+
+# Buffered assignments (distances in Å)
+BACKEND=CPU  NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6
+BACKEND=CUDA NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6
+BACKEND=AUTO NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6`,
+        validation:
+          "For NLIST, start with a trial cutoff such as 6.0 Å. Use NL_STRIDE=1 and omit NL_SKIN while comparing CVs and forces with the CPU all-pair input on neutral, transferring, and ionized frames. Then test the buffered settings on consecutive frames.",
+        zhValidation:
+          "验证 NLIST 时，可先试 6.0 Å。设 NL_STRIDE=1，省略 NL_SKIN，在中性、质子转移和离子态构型上对照 CPU 全配对的 CV 和力。截断通过验证后，再用连续帧测试带缓冲的设置。",
+      },
+      biasCode: `# Add after validating the CVs and derivatives
+st_log: CUSTOM ARG=st ...
+  FUNC=select(step(x-1),x-1+log(1.03),log(x+0.03))
+  PERIODIC=NO
+...
+opes: OPES_METAD ARG=st_log,sa TEMP=300 PACE=500 BARRIER=75`,
+      biasText:
+        "The logarithmic branch expands the narrow neutral basin. Recheck the transformation and bias settings if you change the water model, temperature, or box size.",
+      zhBiasText:
+        "对数分支展开狭窄的中性盆地。更换水模型、温度或盒子尺寸时，应重新核验这一变换及偏置参数。",
+      interpretation: [
+        {
+          text: "In neutral water, sa and st approach zero. For one ideally localized H₃O⁺/OH⁻ pair, sa approaches 2. In the published smooth sa with KAPPA=5, the ionized basin is around 1.3.",
+          zhText: "中性水的 sa 和 st 接近零。理想局域的一对 H₃O⁺/OH⁻ 使 sa 接近 2。采用论文中 KAPPA=5 的平滑定义时，离子态盆地约在 1.3。",
+        },
+        {
+          text: "For a localized pair, st approaches the ion separation. During formation or recombination, it also depends on the defect weights.",
+          zhText: "离子对充分局域时，st 接近离子间距。生成或复合时，st 还取决于缺陷权重。",
+        },
+      ],
+      figure: "/assets/reactive-voronoi/water-autoionization-cv-trajectory.png",
+      figureAlt: "Unsmoothed water self-ion activity and ion-pair separation over a 40 ps autoionization trajectory window.",
+      zhFigureAlt: "水自解离离子活性与离子对分离在 40 ps 自解离轨迹窗口内的未平滑演化。",
+      figureCaption:
+        "A 40 ps window from the published 58-water trajectory. The joint rise near 21 ps shows ion-pair formation followed by separation.",
+      zhFigureCaption:
+        "论文 58 水增强采样轨迹中的 40 ps 片段。约 21 ps 处两个 CV 升高，反映离子对生成与分离。",
+      links: [
+        {
+          label: "Paper",
+          zhLabel: "论文",
+          href: "https://doi.org/10.1021/acs.langmuir.4c05004",
+        },
+      ],
+    },
+    {
+      id: "glycine",
+      title: "Solvated glycine: resolve protonation states",
+      zhTitle: "溶剂化甘氨酸：区分质子化状态",
+      setup:
+        "Use water O, glycine N, and both carboxyl O atoms as CENTERS. Include transferable H in ASSIGNED. The downloadable zwitterion with two waters provides a small atom-selection test.",
+      zhSetup:
+        "将水 O、甘氨酸 N 和两个羧基 O 选为 CENTERS，可转移的 H 选为 ASSIGNED。可下载两性离子与两个水的结构来核对原子选择。",
       referenceText:
-        "Centers expands to atoms (1,4,7,15,16), so the five REFERENCE entries map to (water O, water O, glycine N, glycine O, glycine O). REFERENCE defines the neutral [N] chemical origin even though this coordinate fixture is zwitterionic [Z]: two water values are 2, the N value is 2, and the single neutral-state carboxyl proton is shared as 0.5+0.5 over the symmetry-related O labels. In an ideal [Z] frame the corresponding defects are therefore approximately (0,0,+1,−0.5,−0.5). The five references sum to 7, matching the four water H and three transferable glycine H atoms in AllH, so the total defect remains zero. Do not copy the fractional partition to nonequivalent sites.",
+        "Use the neutral form as the REFERENCE. The two equivalent carboxyl O labels share one reference proton. The five reference values sum to the seven transferable H atoms.",
       zhReferenceText:
-        "Centers 展开后依次为原子 (1,4,7,15,16)，所以五个 REFERENCE 数值依次对应（水 O、水 O、甘氨酸 N、甘氨酸 O、甘氨酸 O）。虽然这个坐标示例是两性离子型 [Z]，REFERENCE 定义的却是中性型 [N] 化学原点：两个水 O 均为 2，N 为 2，而中性型羧基的一个质子在对称相关的两个 O 标签上以 0.5+0.5 共享。因此理想 [Z] 构型中的缺陷约为 (0,0,+1,−0.5,−0.5)。五个参考值之和为 7，恰好等于 AllH 中四个水 H 与三个甘氨酸可转移 H，所以总缺陷仍为零。分数参考值不能照搬到不等价位点。",
+        "以中性型为参考态。两个等价羧基 O 标签共享一个参考质子。五个参考值之和为 7，对应七个可转移的 H。",
       referenceRows: [
         {
           centers: "1, 4",
@@ -489,66 +413,6 @@ DUMPDERIVATIVES ARG=sa,st FILE=DERIVATIVES STRIDE=1`,
       structure: {
         filename: "glycine-two-water.xyz",
         href: "/assets/reactive-voronoi/examples/glycine-two-water.xyz",
-        text:
-          "This translated and renumbered excerpt comes from an optimized 128-water zwitterionic geometry. It retains the closest complete water to glycine N and the closest complete water to a carboxyl O. It is provided to audit atom selections, the [Z] bonding pattern, and REFERENCE order; two waters alone cannot reproduce condensed-phase thermodynamics.",
-        zhText:
-          "这个平移并重新编号的片段取自优化后的 128 水两性离子构型，分别保留了距甘氨酸 N 最近的完整水分子和距某个羧基 O 最近的完整水分子。它用于核对原子选择、[Z] 成键模式与 REFERENCE 顺序；仅有两个水分子不能复现凝聚相热力学。",
-        xyz: `16
-Zwitterionic glycine plus two nearby waters; translated excerpt; source box 15.813 A
-O 3.945000 2.472000 4.511000
-H 3.345000 2.469000 3.734000
-H 4.805000 2.138000 4.225000
-O 7.315000 6.164000 8.804000
-H 6.752000 6.903000 8.369000
-H 7.769000 5.749000 8.066000
-N 5.000000 5.000000 5.000000
-H 4.729000 5.459000 4.128000
-H 5.103000 3.991000 4.812000
-H 4.277000 5.099000 5.704000
-C 6.292000 5.507000 5.495000
-H 6.878000 5.847000 4.638000
-H 6.113000 6.345000 6.164000
-C 7.053000 4.332000 6.192000
-O 6.587000 3.199000 5.985000
-O 8.155000 4.638000 6.756000`,
-        mappings: [
-          {
-            atoms: "1, 4",
-            selection: "WaterO · CENTERS",
-            zhSelection: "WaterO · 中心",
-            reference: "2, 2",
-          },
-          {
-            atoms: "2, 3, 5, 6",
-            selection: "WaterH · ASSIGNED",
-            zhSelection: "WaterH · 待归属原子",
-            reference: "—",
-          },
-          {
-            atoms: "7",
-            selection: "GlyN · CENTER",
-            zhSelection: "GlyN · 中心",
-            reference: "2",
-          },
-          {
-            atoms: "8, 9, 10",
-            selection: "GlyH · ASSIGNED",
-            zhSelection: "GlyH · 待归属原子",
-            reference: "—",
-          },
-          {
-            atoms: "11–14",
-            selection: "Glycine framework · not selected",
-            zhSelection: "甘氨酸骨架 · 不参与选择",
-            reference: "—",
-          },
-          {
-            atoms: "15, 16",
-            selection: "GlyO1, GlyO2 · CENTERS",
-            zhSelection: "GlyO1、GlyO2 · 中心",
-            reference: "0.5, 0.5",
-          },
-        ],
       },
       code: `UNITS LENGTH=A
 
@@ -609,164 +473,25 @@ opes: OPES_METAD ARG=sp,sd TEMP=300 PACE=500 BARRIER=35`,
       figureAlt: "Unsmoothed glycine protonation and defect-separation collective variables over an 80 ps trajectory window.",
       zhFigureAlt: "甘氨酸质子化与缺陷分离集体变量在 80 ps 轨迹窗口内的未平滑演化。",
       figureCaption:
-        "Representative 80 ps window from the paper-production enhanced-sampling trajectory, sampled every 0.1 ps without smoothing. The archived s05 and d05 columns evaluate the published sₚ and s_d definitions; the input above is their translation to the current generic Actions.",
+        "An 80 ps window from the published enhanced-sampling trajectory, showing changes in protonation and defect separation.",
       zhFigureCaption:
-        "取自论文生产增强采样轨迹的代表性 80 ps 窗口，每 0.1 ps 抽样且不做平滑。归档输出列 s05 与 d05 计算论文中的 sₚ 和 s_d；上方输入是它们向当前通用 Action 的适配。",
+        "论文增强采样轨迹中的 80 ps 片段，展示质子化与缺陷分离的变化。",
       links: [
         {
           label: "Paper",
           zhLabel: "论文",
           href: "https://doi.org/10.1021/acs.jcim.4c00273",
         },
-        {
-          label: "Paper-specific reproduction archive",
-          zhLabel: "论文专用复现归档",
-          href: "https://github.com/Zhang-pchao/GlycineTautomerism/tree/main/Voronoi_collective_variables",
-        },
-      ],
-    },
-    {
-      id: "water-autoionization",
-      number: "02",
-      title: "Bulk water: form an H₃O⁺/OH⁻ pair and resolve its separation",
-      zhTitle: "体相水：形成 H₃O⁺/OH⁻ 离子对并解析其分离",
-      question:
-        "Water autoionization needs two complementary coordinates: defect activity detects whether self-ions exist, while defect-weighted separation distinguishes a contact pair from separated ions.",
-      zhQuestion:
-        "水自解离需要两个互补坐标：缺陷活性判断水自解离离子是否出现，缺陷加权距离再区分接触离子对与分离离子。",
-      setup:
-        "Use all water O atoms as CENTERS and all water H atoms as ASSIGNED. Because every neutral water O has the same baseline occupancy, REFERENCE=2 broadcasts one value to all 58 centers in the published topology. KAPPA=5 gives the smoother activity used for sampling; KAPPA=8 was used for the separation coordinate in the paper.",
-      zhSetup:
-        "将全部水 O 设为 CENTERS、全部水 H 设为 ASSIGNED。由于每个中性水 O 的基准占据数相同，REFERENCE=2 会把一个数广播到论文拓扑中的全部 58 个中心。采样中的平滑活性使用 KAPPA=5，论文中的分离坐标使用 KAPPA=8。",
-      referenceText:
-        "The one-number input is shorthand for a 58-entry vector (2,2,…,2), not a one-center calculation. Its sum is 116, matching the 116 ASSIGNED water H atoms in the neutral baseline. The downloadable two-water fixture in the minimal example uses the identical rule on two O centers: REFERENCE=2 becomes (2,2). A mixed solvent or reactive solute requires separate values whenever its centers do not share water's occupancy.",
-      zhReferenceText:
-        "单个数值只是 58 维向量 (2,2,…,2) 的简写，并不表示体系只有一个中心。其总和为 116，与中性基准态中的 116 个 ASSIGNED 水 H 相等。最小示例提供的两水坐标使用完全相同的规则：对两个 O 中心，REFERENCE=2 展开为 (2,2)。混合溶剂或反应性溶质中的中心若不具有水的占据数，就必须分别设置。",
-      referenceRows: [
-        {
-          centers: "1–172:3 (58 O atoms)",
-          site: "Water O",
-          zhSite: "水 O",
-          value: "2 → 58 copies",
-          reason: "Two transferable H per neutral water O; Σᵢνᵢ=116=Nassigned.",
-          zhReason: "每个中性水 O 对应两个可转移 H；Σᵢνᵢ=116=Nassigned。",
-        },
-      ],
-      code: `UNITS LENGTH=A
-
-WaterO: GROUP ATOMS=1-172:3
-WaterH: GROUP ATOMS=2-173:3,3-174:3
-
-sa: VORONOI_COORDINATION ...
-  CENTERS=WaterO ASSIGNED=WaterH
-  KAPPA=5 REFERENCE=2 POWER=2
-...
-st: VORONOI_DISTANCE ...
-  CENTERS=WaterO ASSIGNED=WaterH
-  KAPPA=8 REFERENCE=2 GROUP1=WaterO
-...
-
-# Resolve the narrow neutral basin while remaining continuous at st=1
-st_log: CUSTOM ARG=st ...
-  FUNC=log(x+0.03)*step(1-x)+(x-1+log(1.03))*step(x-1)
-  PERIODIC=NO
-...
-
-PRINT ARG=sa,st,st_log FILE=COLVAR STRIDE=1`,
-      execution: {
-        title: "Run the same water CVs on CPU or GPU",
-        zhTitle: "在 CPU 或 GPU 上运行同一组水自解离 CV",
-        text:
-          "To use the GPU, add the LOAD line once after UNITS and before sa and st. The relative path below assumes the plugin is in the run directory. You can also use the installed path printed in the build instructions.",
-        zhText:
-          "使用 GPU 时，在 UNITS 之后、sa 和 st 之前写一次 LOAD。下例的相对路径适用于插件位于运行目录的情况，也可以使用安装命令输出的路径。",
-        load: "LOAD FILE=./libReactiveVoronoiCuda.so",
-        optionsText:
-          "Choose one of the following lines and insert it into both sa and st just before each closing ellipsis. Keep KAPPA=5 for sa and KAPPA=8 for st. The CPU examples can omit LOAD. Check the selected backend in the PLUMED log.",
-        zhOptionsText:
-          "从下方选一行，分别加到 sa 和 st 的结束省略号之前。sa 使用 KAPPA=5，st 使用 KAPPA=8。CPU 示例可省略 LOAD。通过 PLUMED 日志确认实际使用的后端。",
-        options: `# Full assignments
-BACKEND=CPU
-BACKEND=CPU NO_SHARE
-BACKEND=CUDA
-BACKEND=AUTO
-
-# Buffered assignments (distances in Å)
-BACKEND=CPU  NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6
-BACKEND=CUDA NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6
-BACKEND=AUTO NLIST NL_CUTOFF=6.0 NL_STRIDE=10 NL_SKIN=0.6`,
-        validation:
-          "Treat 6.0 Å as a trial cutoff. Start with NL_STRIDE=1 and omit NL_SKIN. Compare sa, st, their coordinate and box derivatives, and the resulting bias forces with the full CPU reference on neutral, transferring, contact-pair, and separated-pair frames. DUMPDERIVATIVES ARG=sa,st FILE=DERIVATIVES STRIDE=1 records the derivatives. Once the cutoff passes, test the buffered settings on consecutive frames. Use identical list parameters when comparing CPU with CUDA.",
-        zhValidation:
-          "将 6.0 Å 作为试验截断。先设 NL_STRIDE=1，省略 NL_SKIN，在中性、质子转移、接触离子对和分离离子对构型上，对照 CPU 全配对基准检查 sa、st、坐标与盒子导数以及相应的偏置力。用 DUMPDERIVATIVES ARG=sa,st FILE=DERIVATIVES STRIDE=1 输出导数。截断通过验证后，再用连续帧测试带缓冲的设置。比较 CPU 与 CUDA 时，两者采用相同的邻表参数。",
-      },
-      biasCode: `# Add only after unbiased and derivative checks
-opes: OPES_METAD ARG=st_log,sa TEMP=300 PACE=500 BARRIER=75`,
-      biasText:
-        "The paper used the transformed separation and self-ion activity together because raw s_t is compressed near the first proton transfer. The logarithmic regularizer and OPES settings should be revalidated if the water model, temperature, size, or target event changes.",
-      zhBiasText:
-        "论文同时使用变换后的分离坐标与水自解离离子活性，因为原始 s_t 在首次质子转移附近分辨率较低。若水模型、温度、体系尺寸或目标事件改变，必须重新验证对数正则项与 OPES 参数。",
-      interpretation: [
-        {
-          text: "Neutral water gives sₐ ≈ 0 and s_t ≈ 0. One ideal, fully localized H₃O⁺/OH⁻ pair gives sₐ → 2; with the paper's smooth KAPPA=5 definition, the ionized basin is typically around sₐ ≈ 1.3.",
-          zhText: "中性水对应 sₐ ≈ 0、s_t ≈ 0。理想且充分局域的一对 H₃O⁺/OH⁻ 使 sₐ → 2；采用论文中较平滑的 KAPPA=5 定义时，离子态盆地通常位于 sₐ ≈ 1.3。",
-        },
-        {
-          text: "For a localized single pair, s_t approaches the H₃O⁺–OH⁻ separation. During defect formation it also contains the changing defect magnitude, so it is not a pure conditional distance.",
-          zhText: "对于充分局域的单离子对，s_t 接近 H₃O⁺–OH⁻ 间距；在缺陷形成过程中，它还包含不断变化的缺陷强度，因此不是纯粹的条件距离。",
-        },
-        {
-          text: "The transformed s′_t expands the narrow neutral basin: values near log(0.03) indicate neutral water, while positive values indicate established separation.",
-          zhText: "变换后的 s′_t 展开狭窄的中性盆地：接近 log(0.03) 表示中性水，正值表示已经建立明显分离。",
-        },
-      ],
-      figure: "/assets/reactive-voronoi/water-autoionization-cv-trajectory.png",
-      figureAlt: "Unsmoothed water self-ion activity and ion-pair separation over a 40 ps autoionization trajectory window.",
-      zhFigureAlt: "水自解离离子活性与离子对分离在 40 ps 自解离轨迹窗口内的未平滑演化。",
-      figureCaption:
-        "Representative 40 ps window from the published 58-water enhanced-sampling trajectory, sampled every 0.1 ps without smoothing. The coordinated rise of sₐ and s_t near 21 ps shows formation followed by separation of a self-ion pair. The archived cc and dd columns correspond to the current VORONOI_COORDINATION and VORONOI_DISTANCE definitions above.",
-      zhFigureCaption:
-        "取自论文 58 水分子增强采样轨迹的代表性 40 ps 窗口，每 0.1 ps 抽样且不做平滑。约 21 ps 处 sₐ 与 s_t 协同升高，显示水自解离离子对先形成、再分离。归档输出列 cc 与 dd 分别对应上方当前 VORONOI_COORDINATION 与 VORONOI_DISTANCE 定义。",
-      links: [
-        {
-          label: "Paper",
-          zhLabel: "论文",
-          href: "https://doi.org/10.1021/acs.langmuir.4c05004",
-        },
-        {
-          label: "Paper-specific reproduction input",
-          zhLabel: "论文专用复现输入",
-          href: "https://github.com/Zhang-pchao/OilWaterInterface/tree/main/Molecular_Dynamics/Enhanced_Sampling/DPMD/water_bulk_1",
-        },
       ],
     },
     {
       id: "interface-position",
-      number: "03",
-      title: "Interface normal: drive and monitor self-ion locations after autoionization",
-      zhTitle: "界面法向：自解离后驱动并监测离子位置",
-      question:
-        "After a self-ion pair forms, identity can continue hopping through the hydrogen-bond network. A useful location coordinate must therefore follow the positive or negative defect, not a permanently labeled oxygen atom.",
-      zhQuestion:
-        "水自解离离子对形成后，离子身份仍可沿氢键网络不断跳迁。因此，位置坐标必须跟随正、负配位缺陷，而不是永久标记某个氧原子。",
+      title: "Water interface: track ion position",
+      zhTitle: "水界面：跟踪离子位置",
       setup:
-        "For a slab normal to z, use the same water O/H assignment and define a fixed physical ORIGIN at the slab midplane. SIGN selects H₃O⁺ or OH⁻ and ABSOLUTE folds the two equivalent sides. The published air–water input used ORIGIN=53 Å for its own cell; users must determine the corresponding reference from their equilibrated geometry rather than copy this number.",
+        "For a slab normal to z, choose ORIGIN at the equilibrated slab midplane. The example's 53 Å origin is specific to the published cell. ABSOLUTE folds equivalent slab sides.",
       zhSetup:
-        "对于法向为 z 的 slab，沿用水 O/H 的归属定义，并在 slab 中面设置固定物理 ORIGIN。SIGN 区分 H₃O⁺ 与 OH⁻，ABSOLUTE 折叠两个等价界面。论文的气–水输入针对其特定晶胞使用 ORIGIN=53 Å；用户必须根据自己的平衡构型确定参考面，不能直接照搬该数值。",
-      referenceText:
-        "This position case reuses the water occupancy model: 256 water O centers all receive the broadcast value 2, while 512 water H atoms are ASSIGNED. REFERENCE therefore expands to 256 copies whose sum is 512. ORIGIN=53 Å belongs to the spatial position definition and has no role in choosing REFERENCE.",
-      zhReferenceText:
-        "这个位置案例沿用水的占据模型：256 个水 O 中心都接收广播值 2，ASSIGNED 中则有 512 个水 H。因此 REFERENCE 展开为 256 个 2，总和为 512。ORIGIN=53 Å 属于空间位置定义，与 REFERENCE 的取值无关。",
-      referenceRows: [
-        {
-          centers: "1–766:3 (256 O atoms)",
-          site: "Water O",
-          zhSite: "水 O",
-          value: "2 → 256 copies",
-          reason: "Same neutral-water baseline as the bulk case; Σᵢνᵢ=512=Nassigned.",
-          zhReason: "与体相水相同的中性基准；Σᵢνᵢ=512=Nassigned。",
-        },
-      ],
+        "液膜法向为 z 时，用平衡构型的液膜中面设置 ORIGIN。示例的 53 Å 对应论文晶胞。两侧等价时可用 ABSOLUTE 折叠。",
       code: `UNITS LENGTH=A
 
 WaterO: GROUP ATOMS=1-766:3
@@ -785,23 +510,13 @@ h3o_z: VORONOI_POSITION ...
   AXIS=Z ORIGIN=53 SIGN=POSITIVE ABSOLUTE
 ...
 
-# Sharper observables for structural diagnosis, not automatic bias replacements
-oh_z_sharp: VORONOI_POSITION ...
-  CENTERS=WaterO ASSIGNED=WaterH KAPPA=100 REFERENCE=2
-  AXIS=Z ORIGIN=53 SIGN=NEGATIVE ABSOLUTE
-...
-h3o_z_sharp: VORONOI_POSITION ...
-  CENTERS=WaterO ASSIGNED=WaterH KAPPA=100 REFERENCE=2
-  AXIS=Z ORIGIN=53 SIGN=POSITIVE ABSOLUTE
-...
-
-PRINT ARG=sa,oh_z,h3o_z,oh_z_sharp,h3o_z_sharp FILE=COLVAR STRIDE=1`,
+PRINT ARG=sa,oh_z,h3o_z FILE=COLVAR STRIDE=1`,
       biasCode: `# Add only after the ionized region and derivatives are validated
 opes: OPES_METAD ARG=oh_z,h3o_z TEMP=300 PACE=500 BARRIER=75`,
       biasText:
-        "The paper used smoother KAPPA=5 position coordinates for sampling and sharper KAPPA=100 coordinates for structural analysis. If recombination is allowed, keep the unnormalized form shown here; NORMALIZE is fail-closed when the selected defect disappears.",
+        "Use the smoother KAPPA=5 input for this bias example. You can evaluate KAPPA=100 separately for sharper structural diagnostics. Use the unnormalized form if the selected ion can disappear.",
       zhBiasText:
-        "论文使用较平滑的 KAPPA=5 位置坐标进行采样，并用 KAPPA=100 坐标做结构分析。若允许离子复合，应保留这里的未归一化形式；选定缺陷消失时，NORMALIZE 会按失效关闭原则停止计算。",
+        "此例用较平滑的 KAPPA=5 施加偏置。结构判读时可另算 KAPPA=100，以获得更锐利的归属。所选离子可能消失时，使用未归一化形式。",
       interpretation: [
         {
           text: "With one localized ion of the selected sign, each output approximates its absolute distance from the fixed midplane. In a neutral frame it goes to zero because the defect weight disappears.",
@@ -820,107 +535,43 @@ opes: OPES_METAD ARG=oh_z,h3o_z TEMP=300 PACE=500 BARRIER=75`,
       figureAlt: "Unsmoothed negative- and positive-defect position coordinates over an 80 ps interfacial trajectory window.",
       zhFigureAlt: "界面轨迹 80 ps 窗口内负缺陷与正缺陷位置坐标的未平滑演化。",
       figureCaption:
-        "Representative 80 ps window from the published 256-water slab enhanced-sampling trajectory, sampled every 0.1 ps without smoothing. The two curves follow the OH⁻ and H₃O⁺ defects along the interface normal. Short drops toward zero illustrate why these unnormalized positions must be interpreted together with defect activity. Archived zm05 and zp05 values are the paper-code counterparts of the current VORONOI_POSITION inputs above.",
+        "An 80 ps window from the published 256-water slab trajectory. Read drops in the position CV together with the defect activity.",
       zhFigureCaption:
-        "取自论文 256 水分子 slab 增强采样轨迹的代表性 80 ps 窗口，每 0.1 ps 抽样且不做平滑。两条曲线沿界面法向跟随 OH⁻ 与 H₃O⁺ 缺陷；短时降至零附近也说明未归一化位置必须与缺陷活性共同判读。归档输出 zm05 与 zp05 是上方当前 VORONOI_POSITION 输入在论文旧代码中的对应量。",
+        "论文 256 水液膜轨迹中的 80 ps 片段。位置 CV 下降时，结合缺陷活性判读。",
       links: [
         {
           label: "Paper",
           zhLabel: "论文",
           href: "https://doi.org/10.1021/acs.langmuir.4c05004",
         },
-        {
-          label: "Paper-specific reproduction input",
-          zhLabel: "论文专用复现输入",
-          href: "https://github.com/Zhang-pchao/OilWaterInterface/tree/main/Molecular_Dynamics/Enhanced_Sampling/DPMD/air_water_slab",
-        },
       ],
-    },
-  ],
-  legacyMappings: [
-    {
-      legacy: "VORONOIS1",
-      current: "VORONOI_COORDINATION",
-      detail: "POWER=1 with explicit COEFFICIENTS reproduces the signed glycine protonation reduction.",
-      zhDetail: "使用 POWER=1 与明确 COEFFICIENTS，重写甘氨酸有符号质子化坐标。",
-    },
-    {
-      legacy: "VORONOIC0",
-      current: "VORONOI_COORDINATION",
-      detail: "POWER=2 gives the water self-ion activity without a hard-coded water/glycine convention.",
-      zhDetail: "使用 POWER=2 得到水自解离离子活性，不再依赖硬编码的水/甘氨酸约定。",
-    },
-    {
-      legacy: "VORONOID1 / VORONOID2",
-      current: "VORONOI_DISTANCE",
-      detail: "Explicit GROUP1/GROUP2 selections replace NRX and atom-list-position rules; COMBINE joins physically distinct terms.",
-      zhDetail: "由明确的 GROUP1/GROUP2 取代 NRX 与原子列表位置规则，再用 COMBINE 组合不同物理项。",
-    },
-    {
-      legacy: "VORONOIIMZ / VORONOIIPZ",
-      current: "VORONOI_POSITION",
-      detail: "SIGN, AXIS, and ORIGIN replace positive/negative special classes and legacy atom-index moments.",
-      zhDetail: "用 SIGN、AXIS 与 ORIGIN 取代正/负专用类及旧的原子序号矩。",
-    },
-  ],
-  outputRows: [
-    {
-      state: "Neutral water",
-      zhState: "中性水",
-      expectation: "ionization approaches 0; position terms vanish as the selected defect disappears.",
-      zhExpectation: "ionization 接近 0；指定缺陷消失时，未归一化位置项趋近 0。",
-    },
-    {
-      state: "One H₃O⁺/OH⁻ pair",
-      zhState: "一对 H₃O⁺/OH⁻",
-      expectation: "For well-localized defects, total POWER=2 activity approaches 2; positive and negative branches each approach 1.",
-      zhExpectation: "缺陷充分局域时，POWER=2 总活性接近 2，正、负分支分别接近 1。",
-    },
-    {
-      state: "Proton transfer",
-      zhState: "质子转移过程",
-      expectation: "Intermediate soft values are expected; inspect continuity and derivatives, not only endpoints.",
-      zhExpectation: "中间态出现连续的软数值是正常现象；除端点外还需检查连续性与导数。",
     },
   ],
   validation: [
     {
-      text: "Check CENTERS, ASSIGNED, REFERENCE, selections, and vector order against a labeled structure.",
-      zhText: "依据带标注结构检查 CENTERS、ASSIGNED、REFERENCE、选择范围和向量顺序。",
+      text: "Check atom selections and REFERENCE order on a labeled structure. For a zero-total-defect baseline, the reference occupancies should sum to the number of assigned atoms.",
+      zhText: "用带编号的构型核对原子选择和 REFERENCE 顺序。若基准态的总缺陷为零，参考占据数之和应等于待归属原子数。",
     },
     {
-      text: "Verify Σᵢnᵢ = Nassigned and Σᵢqᵢ = Nassigned − Σᵢνᵢ on neutral and reactive frames.",
-      zhText: "在中性与反应帧验证 Σᵢnᵢ = Nassigned 和 Σᵢqᵢ = Nassigned − Σᵢνᵢ。",
+      text: "Inspect neutral, transferring, and product frames with the full-pair input. Use DUMPDERIVATIVES and compare coordinate and box derivatives with finite differences away from branch cuts and cusps.",
+      zhText: "用全配对输入检查中性、质子转移和产物构型。用 DUMPDERIVATIVES 输出导数，并在避开分支切面和尖点的位置对照坐标及盒子有限差分。",
     },
     {
-      text: "Compare analytical and numerical coordinate and box derivatives away from cusps and periodic branch cuts.",
-      zhText: "避开尖点和周期分支切面，对比解析与数值的坐标及盒子导数。",
-    },
-    {
-      text: "Test lattice translation and consistent atom-list reordering invariance.",
-      zhText: "检查晶格平移不变性，以及原子列表与配套向量同步重排后的不变性。",
-    },
-    {
-      text: "If NLIST is used, converge values and forces against exact mode with NL_STRIDE=1 before testing NL_SKIN and a larger NL_STRIDE.",
-      zhText: "若使用 NLIST，先以 NL_STRIDE=1 对照精确模式收敛数值和力，再测试 NL_SKIN 与更大的 NL_STRIDE。",
-    },
-    {
-      text: "Compare serial and intended MPI/OpenMP execution, then run a short fixed-seed MD smoke test before biasing.",
-      zhText: "对比串行与预期 MPI/OpenMP 结果；施加偏置前进行短程固定随机种子 MD 冒烟测试。",
+      text: "Compare CPU and CUDA at the same cutoff and list settings. Check the PLUMED log and run a short MD test with the intended bias before production.",
+      zhText: "用相同的截断和邻表设置对比 CPU 与 CUDA。生产前核对 PLUMED 日志，并使用计划采用的偏置做短程 MD 测试。",
     },
   ],
-  launchNote:
-    "On master, PLUMED can start the CUDA assignment early and overlap it with other Action work (PR #1652). The hook is enabled by default. Set the environment variable PLUMED_LAUNCH=no for a same-build timing comparison or to diagnose an issue. Measure the current build under matched conditions to quantify the benefit.",
-  zhLaunchNote:
-    "官方主线可提前启动 CUDA 归属计算，使其与其他 Action 的工作重叠（PR #1652）。该功能默认开启。设置环境变量 PLUMED_LAUNCH=no 可在同一构建下做对照计时或排查问题。要量化当前版本的收益，需要在相同条件下实测。",
-  launchDocsHref: "https://www.plumed.org/doc-master/user-doc/html/actions/",
+  performanceText:
+    "CPU shares compatible assignments. CUDA accelerates the assignment and its derivatives, while the scalar reductions and OPES run on the host. Neighbor lists reduce assignment pairs, while the distance CV still sums its configured center–center pairs. Measure the full MD step on your system.",
+  zhPerformanceText:
+    "CPU 共享兼容的归属计算，CUDA 加速归属及其导数。标量归约和 OPES 在主机上执行。邻表减少归属配对，距离 CV 仍对所选中心间的配对求和。实际加速应在目标体系上按完整 MD 步测量。",
   performanceBenchmark: {
-    title: "Full-assignment DPMD timings from the earlier candidate",
-    zhTitle: "早期候选版全配对 DPMD 整步计时",
+    title: "Full-assignment DPMD timings",
+    zhTitle: "全配对 DPMD 整步计时",
     text:
-      "These measurements used an earlier candidate build, before the upstream GPU launch hook. Each time is the median of two launches with 1,000 timed steps each, on one V100 with one MPI rank and one host evaluation thread. For each system, all modes start from the same restart and OPES state and use the same GPU potential. The independent CPU baseline uses NO_SHARE. Larger water boxes are periodic replicas, and larger glycine systems are restrained droplets.",
+      "Earlier candidate build, one V100, one MPI rank, and one host evaluation thread. Each number is the median of two 1,000-step timings. All backends use the same GPU potential and restart per system.",
     zhText:
-      "这些实测使用早期候选版，早于上游 GPU 提前启动功能。每个值取两次运行的中位数，每次计时 1,000 步，使用单张 V100、单 MPI rank 和一个主机求值线程。同一体系的三种模式使用同一个 GPU 势能模型，从同一份 restart 与 OPES 状态出发。独立 CPU 基准使用 NO_SHARE。较大的纯水体系来自周期复制，较大的甘氨酸体系为加约束液滴。",
+      "早期候选版实测，使用单张 V100、单 MPI rank 和一个主机求值线程。每个值取两次 1,000 步计时的中位数。同一体系的各后端使用相同的 GPU 势能和重启状态。",
     columns: [
       { key: "system", label: "System", zhLabel: "体系" },
       { key: "independent", label: "Independent CPU (ms/step)", zhLabel: "独立 CPU（ms/步）" },
@@ -940,47 +591,15 @@ opes: OPES_METAD ARG=oh_z,h3o_z TEMP=300 PACE=500 BARRIER=75`,
       { system: "Glycine + 2000 waters", zhSystem: "甘氨酸 + 2000 水", independent: "1414.079", shared: "599.405", cuda: "5.315", sharedSpeedup: "2.36×", cudaSpeedup: "112.77×" },
     ],
     note:
-      "In a separate 58-water OPES test of the earlier implementation on one RTX 3090, both backends completed 500 ps. The mean MD step time was 2.506 ms with shared CPU and 1.713 ms with CUDA (1.46×). In a separate 50-step V100 timing for 464 waters, CUDA with a buffered list took 4.591 ms/step using a 4.0 Å cutoff, a 0.8 Å skin, and a stride of 25. CUDA with all pairs took 4.337 ms/step in that timing. Test both modes on your workload because list rebuilds, host transfers, and scalar reductions all contribute to the step time.",
+      "In a separate 500 ps 58-water test on one RTX 3090, the earlier CUDA implementation averaged 1.713 ms/step versus 2.506 ms/step on shared CPU (1.46×). With neighbor lists, measure both modes because list rebuilds and transfers can offset the gain.",
     zhNote:
-      "早期实现的另一组单 RTX 3090 的 58 水 OPES 测试中，两种后端均完成 500 ps，整步平均耗时从共享 CPU 的 2.506 ms 降到 CUDA 的 1.713 ms（1.46×）。另一次 V100 上的 464 水短测计时 50 步，CUDA 采用 4.0 Å 截断、0.8 Å 缓冲、每 25 步计划重建的邻表时耗时 4.591 ms/步，同次测试的 CUDA 全配对耗时 4.337 ms/步。邻表重建、主机数据传输及标量归约都占用整步时间，实际使用时应在目标体系上对比两种模式。",
+      "另一次单 RTX 3090 的 58 水 500 ps 测试中，早期 CUDA 版平均耗时为 1.713 ms/步，共享 CPU 为 2.506 ms/步（1.46×）。启用邻表后应重新比较，重建和传输可能抵消收益。",
     source: {
-      label: "Benchmark protocols and additional timings · fork PR #2",
-      zhLabel: "计时条件和更多性能结果 · 个人仓库 PR #2",
+      label: "Benchmark conditions and results",
+      zhLabel: "计时条件与数据",
       href: "https://github.com/Zhang-pchao/plumed2/pull/2",
     },
   },
-  performance: [
-    {
-      text: "Full assignment evaluates Ncenters × Nassigned pairs per step, or 2Nwater² for water. Shared CPU reuses geometry across compatible Actions and also reuses normalized weights and occupancies when KAPPA matches.",
-      zhText: "全配对每步计算 Ncenters × Nassigned 个配对，对水体系即 2Nwater²。共享 CPU 在兼容的 Action 之间复用几何计算，KAPPA 相同时还会复用归一化权重与占据数。",
-    },
-    {
-      text: "CUDA evaluates the soft assignment and its analytical derivatives in FP64. Scalar reductions, direct distance and position terms, and OPES still run on the host. With NLIST, both backends use a CPU-built candidate list. CUDA uploads the indices after a rebuild and reuses them until the list changes.",
-      zhText: "CUDA 以 FP64 计算平滑归属及其解析导数。标量归约、距离和位置中的直接项以及 OPES 仍由主机执行。启用 NLIST 后，两种后端均由 CPU 构建候选列表，CUDA 在重建后上传索引，并复用至下一次列表更新。",
-    },
-    {
-      text: "VORONOI_DISTANCE still sums the configured center–center pairs on the host. When GROUP1 contains all water O atoms, this work grows as Nwater(Nwater−1)/2 even with NLIST. Benchmark the complete MD step with the intended MPI and thread settings.",
-      zhText: "VORONOI_DISTANCE 仍在主机上对配置的中心间配对求和。GROUP1 包含全部水 O 时，即使启用 NLIST，这部分工作量仍随 Nwater(Nwater−1)/2 增长。应使用计划采用的 MPI 与线程配置测量完整 MD 步耗时。",
-    },
-  ],
-  limitations: [
-    {
-      text: "The implementation does not infer elements, molecules, water, or reactive sites; chemical selections are the user's model definition.",
-      zhText: "实现不会自动推断元素、分子、水或反应位点；化学选择本身就是用户的模型定义。",
-    },
-    {
-      text: "POWER=1 sign filters, ABSOLUTE positions, periodic branch cuts, and NLIST membership changes are not globally smooth bias coordinates.",
-      zhText: "POWER=1 符号筛选、ABSOLUTE 位置、周期分支切面及 NLIST 成员变化都不是全局平滑的偏置坐标。",
-    },
-    {
-      text: "ORIGIN is fixed: VORONOI_POSITION does not unwrap trajectories or locate a drifting interface, droplet, or pore.",
-      zhText: "ORIGIN 是固定坐标；VORONOI_POSITION 不负责轨迹展开，也不会自动定位漂移的界面、液滴或孔道。",
-    },
-    {
-      text: "NORMALIZE intentionally stops when its selected defect weight is below TOLERANCE instead of returning an unstable value.",
-      zhText: "当指定缺陷权重低于 TOLERANCE 时，NORMALIZE 会主动停止，而不是返回不稳定数值。",
-    },
-  ],
   references: [
     {
       authors: "Emanuele Grifoni, GiovanniMaria Piccini, and Michele Parrinello",

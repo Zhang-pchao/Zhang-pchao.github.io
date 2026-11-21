@@ -38,15 +38,12 @@ to publish from `main` at `/`.
 - Maintain bilingual page content in `site/src/data.js`, rendering and routes in
   `site/src/App.jsx`, and responsive layout in `site/src/styles.css`.
 - The Reactive Soft-Voronoi guide is rendered at `/code/reactive-voronoi`.
-  The guide follows the [official PLUMED master branch](https://github.com/plumed/plumed2/tree/master)
-  for the 2.11 development version. [PR #1645](https://github.com/plumed/plumed2/pull/1645)
-  added shared CPU and optional CUDA evaluation. [PR #1652](https://github.com/plumed/plumed2/pull/1652)
-  added early GPU launch. The [upstream CUDA plugin guide](https://github.com/plumed/plumed2/blob/master/plugins/reactive-voronoi-cuda/README.md)
-  documents building the plugin and registering it with LOAD.
+  The guide uses the [official PLUMED source](https://github.com/plumed/plumed2/tree/master)
+  and the [upstream CUDA plugin instructions](https://github.com/plumed/plumed2/blob/master/plugins/reactive-voronoi-cuda/README.md).
   Guide figures and downloadable teaching coordinates live under
   `assets/reactive-voronoi/`.
 - `assets/reactive-voronoi/examples/` mirrors the numbered teaching fixtures in
-  the [runnable PLUMED example bundle](https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi-scaling/user-doc/tutorials/others/reactive-voronoi).
+  the [teaching-coordinate source](https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi-scaling/user-doc/tutorials/others/reactive-voronoi).
   Keep the mirrored XYZ files synchronized when their atom numbering changes.
 - The DPGEN2 PLUMED-CV filtering guide is rendered at
   `/code/dpgen2-cv-filter`. Its bounded water-autoionization smoke-test data,
