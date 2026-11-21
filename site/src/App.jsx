@@ -264,9 +264,11 @@ const COPY = {
       overview: "Project overview",
       principle: "Scientific principle",
       installation: "Installation and first test",
-      runtimeBuild: "Build the maintained PLUMED branch",
+      runtimeBuild: "Build PLUMED from official master",
       cudaBuild: "Build the optional CUDA library",
       cudaBuildDocs: "CUDA build and device details",
+      loadDocs: "LOAD manual",
+      launchDocs: "PLUMED GPU launch documentation",
       waterExecution: "Apply these settings to both CVs in the 58-water case.",
       driverTest: "Evaluate a trajectory with plumed driver",
       regtest: "Open the regression-test input",
@@ -495,9 +497,11 @@ const COPY = {
       overview: "项目概览",
       principle: "科学原理",
       installation: "安装与首次测试",
-      runtimeBuild: "从维护分支构建 PLUMED",
+      runtimeBuild: "从官方主线构建 PLUMED",
       cudaBuild: "构建可选 CUDA 库",
       cudaBuildDocs: "CUDA 构建与设备设置",
+      loadDocs: "LOAD 官方手册",
+      launchDocs: "PLUMED GPU 提前启动说明",
       waterExecution: "在 58 水案例中为两个 CV 设置后端和邻居列表。",
       driverTest: "使用 plumed driver 读取轨迹",
       regtest: "打开回归测试输入",
@@ -1525,7 +1529,10 @@ function ReactiveVoronoiPage({ copy, language }) {
               <h3>{copy.code.cudaBuild}</h3>
               <p>{localized(guide, "CudaInstallText", language)}</p>
               <pre><code>{guide.cudaInstall}</code></pre>
-              <ExternalLink href={guide.cudaReadmeHref}>{copy.code.cudaBuildDocs}</ExternalLink>
+              <div className="case-links">
+                <ExternalLink href={guide.cudaReadmeHref}>{copy.code.cudaBuildDocs}</ExternalLink>
+                <ExternalLink href={guide.loadHref}>{copy.code.loadDocs}</ExternalLink>
+              </div>
             </div>
             <div className="tutorial-step">
               <h3>{copy.code.driverTest}</h3>
@@ -1542,7 +1549,7 @@ function ReactiveVoronoiPage({ copy, language }) {
             <div className="action-list">
               {guide.actions.map((action) => (
                 <article className="action-row" key={action.name}>
-                  <code>{action.name}</code>
+                  <code><ExternalLink href={action.manualHref}>{action.name}</ExternalLink></code>
                   <h3>{localized(action, "Purpose", language)}</h3>
                   <p>{localized(action, "Description", language)}</p>
                   <MathDisplay kind={action.equation} />
@@ -1663,6 +1670,8 @@ function ReactiveVoronoiPage({ copy, language }) {
                   <>
                     <h4 id="water-execution">{localized(caseStudy.execution, "Title", language)}</h4>
                     <p>{localized(caseStudy.execution, "Text", language)}</p>
+                    <pre className="compact-code-block"><code>{caseStudy.execution.load}</code></pre>
+                    <p>{localized(caseStudy.execution, "OptionsText", language)}</p>
                     <pre className="large-code-block"><code>{caseStudy.execution.options}</code></pre>
                     <p>{localized(caseStudy.execution, "Validation", language)}</p>
                   </>
@@ -1762,6 +1771,8 @@ function ReactiveVoronoiPage({ copy, language }) {
                 <li key={item.text}>{localized(item, "Text", language)}</li>
               ))}
             </ul>
+            <p>{localized(guide, "LaunchNote", language)}</p>
+            <ExternalLink href={guide.launchDocsHref}>{copy.code.launchDocs}</ExternalLink>
             <h3 className="subsection-heading" id="benchmark-title">
               {localized(guide.performanceBenchmark, "Title", language)}
             </h3>

@@ -89,30 +89,36 @@ export const reactiveVoronoiGuide = {
   title: "Reactive Soft-Voronoi Collective Variables",
   zhTitle: "Reactive Soft-Voronoi 集体变量",
   summary:
-    "Follow changing proton and ion identities with three PLUMED CVs for coordination, separation, and position. The maintained build adds shared CPU evaluation and an optional CUDA backend. The 58-water autoionization case shows how to switch backends and test buffered neighbor lists.",
+    "Follow changing proton and ion identities with three PLUMED CVs for coordination, separation, and position. PLUMED's 2.11 development branch offers shared CPU evaluation and an optional CUDA backend. The 58-water autoionization case shows how to load the plugin, select a backend, and test buffered neighbor lists.",
   zhSummary:
-    "用 PLUMED 的三个 CV 描述配位、分离与位置，追踪不断变化的质子与离子身份。维护版新增共享 CPU 求值和可选的 CUDA 后端。58 水自解离案例演示后端切换和带缓冲邻居列表的验证。",
+    "用 PLUMED 的三个 CV 描述配位、分离与位置，追踪不断变化的质子与离子身份。PLUMED 2.11 开发版支持共享 CPU 求值和可选的 CUDA 后端。58 水自解离案例演示如何加载插件、选择后端并验证带缓冲的邻居列表。",
   links: [
     {
-      label: "Maintained PLUMED fork",
-      zhLabel: "PLUMED 维护分支",
-      href: "https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi",
+      label: "Official PLUMED source · master",
+      zhLabel: "PLUMED 官方源码 · master",
+      href: "https://github.com/plumed/plumed2/tree/master",
     },
     {
-      label: "Base Actions · PLUMED PR #1442",
-      zhLabel: "基础 Action · PLUMED PR #1442",
+      label: "Base Actions · PR #1442",
+      zhLabel: "基础 Action · PR #1442",
       href: "https://github.com/plumed/plumed2/pull/1442",
     },
     {
-      label: "CPU/CUDA · PLUMED PR #1645",
-      zhLabel: "CPU/CUDA · PLUMED PR #1645",
+      label: "CPU/CUDA backends · PR #1645",
+      zhLabel: "CPU/CUDA 后端 · PR #1645",
       href: "https://github.com/plumed/plumed2/pull/1645",
+    },
+    {
+      label: "GPU launch scheduling · PR #1652",
+      zhLabel: "GPU 提前启动 · PR #1652",
+      href: "https://github.com/plumed/plumed2/pull/1652",
     },
   ],
   cudaReadmeHref:
-    "https://github.com/Zhang-pchao/plumed2/blob/performance/reactive-voronoi/plugins/reactive-voronoi-cuda/README.md",
+    "https://github.com/plumed/plumed2/blob/master/plugins/reactive-voronoi-cuda/README.md",
+  loadHref: "https://www.plumed.org/doc-master/user-doc/html/LOAD/",
   regtestHref:
-    "https://github.com/Zhang-pchao/plumed2/tree/performance/reactive-voronoi/regtest/basic/rt-reactive-voronoi",
+    "https://github.com/plumed/plumed2/tree/master/regtest/basic/rt-reactive-voronoi",
   principleSteps: [
     {
       text: "Choose CENTERS from atoms that can receive a transferable atom, commonly O or N in proton-transfer systems.",
@@ -136,24 +142,23 @@ export const reactiveVoronoiGuide = {
   zhPrincipleText:
     "对中心 i 和待归属原子 j，归一化的距离 softmax 给出归属权重；权重求和得到平滑占据数，再减去指定参考值得到配位缺陷。该缺陷可在 Grotthuss 质子转移中追踪不断变化的离子身份，无需指定某个永久的 H₃O⁺ 或 OH⁻ 分子。它是几何反应描述符，不等同于严格的电子电荷。",
   installText:
-    "The three Actions are built into the default colvar module on PLUMED master (PR #1442). Builds that include them can run the basic inputs on this page without a LOAD line. The BACKEND and CUDA_LIBRARY options and CPU sharing are available in the maintained fork. The upstream acceleration proposal is PR #1645, which is under review.",
+    "Build the official PLUMED master branch for the 2.11 development version shown here. The three CV Actions, shared CPU and CUDA backends (PR #1645), and early GPU launch (PR #1652) have all merged into master. The latest stable release when this guide was updated was 2.10.2. The CPU examples use the built-in colvar module directly.",
   zhInstallText:
-    "三个 Action 已通过 PR #1442 合入 PLUMED 主线的默认 colvar 模块。包含这些 Action 的构建可以直接运行本页的基础输入，无需写 LOAD。BACKEND、CUDA_LIBRARY 和 CPU 共享目前可在维护分支使用，对应的上游加速 PR #1645 正在审阅。",
-  runtimeInstall: `git clone --branch performance/reactive-voronoi --single-branch \\
-  https://github.com/Zhang-pchao/plumed2.git
+    "本教程使用官方 master 的 2.11 开发版。三个 CV Action、共享 CPU 与 CUDA 后端（PR #1645），以及 GPU 提前启动（PR #1652）均已合入主线。本指南更新时的最新稳定发行版为 2.10.2。CPU 示例直接使用内置的 colvar 模块。",
+  runtimeInstall: `git clone --branch master --single-branch https://github.com/plumed/plumed2.git
 cd plumed2
-prefix="$HOME/.local/plumed-reactive-voronoi"
+prefix="$HOME/.local/plumed-2.11-voronoi"
 ./configure --prefix="$prefix" --enable-modules=+opes
 make -j4
 make install
 export PATH="$prefix/bin:$PATH"`,
   cudaInstallText:
-    "Build the optional FP64 library from the same checkout on a Linux system with the NVIDIA CUDA toolkit. Set CUDA_ARCH for the target GPU (sm_86 for RTX 3090, sm_70 for V100, or sm_80 for A100). Keep the CUDA runtime in the library search path. PLUMED loads the library when an Action requests CUDA or AUTO.",
+    "On Linux with the NVIDIA CUDA toolkit, build the optional FP64 plugin from the same checkout against the installed PLUMED. Set CUDA_ARCH for the target GPU (sm_86 for RTX 3090, sm_70 for V100, or sm_80 for A100). Run plumed driver and the MD engine with that same PLUMED build. The final command prints the LOAD line to put before the first Voronoi Action in plumed.dat.",
   zhCudaInstallText:
-    "在装有 NVIDIA CUDA Toolkit 的 Linux 环境中，从同一份源码构建可选的 FP64 库。按目标 GPU 设置 CUDA_ARCH，例如 RTX 3090 用 sm_86、V100 用 sm_70、A100 用 sm_80。确保动态链接器能找到 CUDA runtime。Action 请求 CUDA 或 AUTO 时，PLUMED 会加载此库。",
-  cudaInstall: `make -C plugins/reactive-voronoi-cuda CUDA_ARCH=sm_86
+    "在装有 NVIDIA CUDA Toolkit 的 Linux 环境中，从同一份源码构建可选 FP64 插件，编译时指定刚安装的 PLUMED。按目标 GPU 设置 CUDA_ARCH，例如 RTX 3090 用 sm_86、V100 用 sm_70、A100 用 sm_80。plumed driver 和 MD 引擎应使用同一 PLUMED 构建。最后一条命令会输出 LOAD 指令，将它放在 plumed.dat 的第一条 Voronoi Action 之前。",
+  cudaInstall: `make -C plugins/reactive-voronoi-cuda PLUMED="$prefix/bin/plumed" CUDA_ARCH=sm_86
 install -m 755 plugins/reactive-voronoi-cuda/libReactiveVoronoiCuda.so "$prefix/lib/"
-export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
+printf 'LOAD FILE=%s\\n' "$prefix/lib/libReactiveVoronoiCuda.so"`,
   driverTestText:
     "Save the input from the minimal water example as plumed.dat and download its two-water.xyz. The XYZ coordinates and the box below are both in Å.",
   zhDriverTestText:
@@ -167,6 +172,7 @@ export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
   actions: [
     {
       name: "VORONOI_COORDINATION",
+      manualHref: "https://www.plumed.org/doc-master/user-doc/html/VORONOI_COORDINATION/",
       equation: "coordination",
       purpose: "How much reactive coordination-defect activity is present?",
       zhPurpose: "体系中存在多少反应性配位缺陷？",
@@ -177,6 +183,7 @@ export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
     },
     {
       name: "VORONOI_DISTANCE",
+      manualHref: "https://www.plumed.org/doc-master/user-doc/html/VORONOI_DISTANCE/",
       equation: "distance",
       purpose: "How far apart are correlated coordination defects?",
       zhPurpose: "相关配位缺陷彼此分离多远？",
@@ -187,6 +194,7 @@ export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
     },
     {
       name: "VORONOI_POSITION",
+      manualHref: "https://www.plumed.org/doc-master/user-doc/html/VORONOI_POSITION/",
       equation: "position",
       purpose: "Where is a selected defect in a declared Cartesian frame?",
       zhPurpose: "指定缺陷在明确的笛卡尔参考系中位于何处？",
@@ -234,9 +242,9 @@ export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
       actions: "All",
       zhActions: "全部",
       description:
-        "CPU is the default and shares compatible assignment work. CUDA requires the optional library, one MPI rank, and an axis-aligned orthorhombic box or NOPBC. An explicit CUDA request reports an error if it cannot select the GPU. AUTO checks those conditions, selects CUDA if available, and otherwise logs the reason for choosing CPU.",
+        "CPU is the default and shares compatible assignment work. CUDA requires a loaded plugin, one MPI rank, and an axis-aligned orthorhombic box or NOPBC. An explicit CUDA request reports an error if it cannot select the GPU. AUTO checks those conditions, selects CUDA if available, and otherwise logs the reason for choosing CPU.",
       zhDescription:
-        "CPU 为默认后端，兼容的 Action 会共用归属计算。CUDA 需要可选库和单 MPI rank，支持盒轴与坐标轴对齐的正交周期盒以及 NOPBC。显式指定 CUDA 时，无法选择 GPU 就会报错。AUTO 在条件满足时选用 CUDA，否则转用 CPU 并记录原因。",
+        "CPU 为默认后端，兼容的 Action 会共用归属计算。CUDA 需要先加载插件，并使用单 MPI rank，支持盒轴与坐标轴对齐的正交周期盒以及 NOPBC。显式指定 CUDA 时，无法选择 GPU 就会报错。AUTO 在条件满足时选用 CUDA，否则转用 CPU 并记录原因。",
     },
     {
       keyword: "NO_SHARE",
@@ -248,13 +256,13 @@ export LD_LIBRARY_PATH="$prefix/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`,
         "与 BACKEND=CPU 搭配，获得逐 Action 独立求值的 CPU 基准。对比时应给参与计时的每条 Voronoi Action 都加上此标志。",
     },
     {
-      keyword: "CUDA_LIBRARY",
-      actions: "All",
-      zhActions: "全部",
+      keyword: "LOAD FILE",
+      actions: "Input directive",
+      zhActions: "独立指令",
       description:
-        "Optional path for CUDA or AUTO. The default is libReactiveVoronoiCuda.so on the dynamic-library search path. Use the matching build for CUDA neighbor lists.",
+        "Load libReactiveVoronoiCuda.so once before the Voronoi Actions. When migrating from the earlier fork, remove CUDA_LIBRARY from the Action and pass the plugin path to LOAD. AUTO uses CPU if no plugin was loaded. A bad LOAD path fails at load time.",
       zhDescription:
-        "用于 CUDA 或 AUTO 的可选库路径。默认在动态库搜索路径中查找 libReactiveVoronoiCuda.so。CUDA 邻居列表需要配套版本的库。",
+        "在 Voronoi Action 之前用 LOAD 加载一次 libReactiveVoronoiCuda.so。从早期 fork 迁移时，删去 Action 内的 CUDA_LIBRARY，把插件路径交给 LOAD。省略 LOAD 时 AUTO 会使用 CPU。若 LOAD 路径写错，PLUMED 会在加载阶段报错。",
     },
     {
       keyword: "NLIST · NL_CUTOFF · NL_SKIN · NL_STRIDE",
@@ -669,9 +677,14 @@ PRINT ARG=sa,st,st_log FILE=COLVAR STRIDE=1`,
         title: "Run the same water CVs on CPU or GPU",
         zhTitle: "在 CPU 或 GPU 上运行同一组水自解离 CV",
         text:
-          "With the maintained build, put one of the following lines inside both the sa and st blocks, just before each closing ellipsis. Keep KAPPA=5 for sa and KAPPA=8 for st to preserve the published definitions. Check the selected backend in the PLUMED log.",
+          "To use the GPU, add the LOAD line once after UNITS and before sa and st. The relative path below assumes the plugin is in the run directory. You can also use the installed path printed in the build instructions.",
         zhText:
-          "使用维护版时，从下面选一行，分别加到 sa 和 st 两个块的结束省略号之前。sa 保留 KAPPA=5，st 保留 KAPPA=8，以沿用论文中的定义。通过 PLUMED 日志确认实际使用的后端。",
+          "使用 GPU 时，在 UNITS 之后、sa 和 st 之前写一次 LOAD。下例的相对路径适用于插件位于运行目录的情况，也可以使用安装命令输出的路径。",
+        load: "LOAD FILE=./libReactiveVoronoiCuda.so",
+        optionsText:
+          "Choose one of the following lines and insert it into both sa and st just before each closing ellipsis. Keep KAPPA=5 for sa and KAPPA=8 for st. The CPU examples can omit LOAD. Check the selected backend in the PLUMED log.",
+        zhOptionsText:
+          "从下方选一行，分别加到 sa 和 st 的结束省略号之前。sa 使用 KAPPA=5，st 使用 KAPPA=8。CPU 示例可省略 LOAD。通过 PLUMED 日志确认实际使用的后端。",
         options: `# Full assignments
 BACKEND=CPU
 BACKEND=CPU NO_SHARE
@@ -896,13 +909,18 @@ opes: OPES_METAD ARG=oh_z,h3o_z TEMP=300 PACE=500 BARRIER=75`,
       zhText: "对比串行与预期 MPI/OpenMP 结果；施加偏置前进行短程固定随机种子 MD 冒烟测试。",
     },
   ],
+  launchNote:
+    "On master, PLUMED can start the CUDA assignment early and overlap it with other Action work (PR #1652). The hook is enabled by default. Set the environment variable PLUMED_LAUNCH=no for a same-build timing comparison or to diagnose an issue. Measure the current build under matched conditions to quantify the benefit.",
+  zhLaunchNote:
+    "官方主线可提前启动 CUDA 归属计算，使其与其他 Action 的工作重叠（PR #1652）。该功能默认开启。设置环境变量 PLUMED_LAUNCH=no 可在同一构建下做对照计时或排查问题。要量化当前版本的收益，需要在相同条件下实测。",
+  launchDocsHref: "https://www.plumed.org/doc-master/user-doc/html/actions/",
   performanceBenchmark: {
-    title: "Full-assignment DPMD timings",
-    zhTitle: "全配对 DPMD 整步计时",
+    title: "Full-assignment DPMD timings from the earlier candidate",
+    zhTitle: "早期候选版全配对 DPMD 整步计时",
     text:
-      "Each time is the median of two launches with 1,000 timed steps each, on one V100 with one MPI rank and one host evaluation thread. For each system, all modes start from the same restart and OPES state and use the same GPU potential. The independent CPU baseline uses NO_SHARE. Larger water boxes are periodic replicas, and larger glycine systems are restrained droplets.",
+      "These measurements used an earlier candidate build, before the upstream GPU launch hook. Each time is the median of two launches with 1,000 timed steps each, on one V100 with one MPI rank and one host evaluation thread. For each system, all modes start from the same restart and OPES state and use the same GPU potential. The independent CPU baseline uses NO_SHARE. Larger water boxes are periodic replicas, and larger glycine systems are restrained droplets.",
     zhText:
-      "每个值取两次运行的中位数，每次计时 1,000 步，使用单张 V100、单 MPI rank 和一个主机求值线程。同一体系的三种模式使用同一个 GPU 势能模型，从同一份 restart 与 OPES 状态出发。独立 CPU 基准使用 NO_SHARE。较大的纯水体系来自周期复制，较大的甘氨酸体系为加约束液滴。",
+      "这些实测使用早期候选版，早于上游 GPU 提前启动功能。每个值取两次运行的中位数，每次计时 1,000 步，使用单张 V100、单 MPI rank 和一个主机求值线程。同一体系的三种模式使用同一个 GPU 势能模型，从同一份 restart 与 OPES 状态出发。独立 CPU 基准使用 NO_SHARE。较大的纯水体系来自周期复制，较大的甘氨酸体系为加约束液滴。",
     columns: [
       { key: "system", label: "System", zhLabel: "体系" },
       { key: "independent", label: "Independent CPU (ms/step)", zhLabel: "独立 CPU（ms/步）" },
@@ -922,9 +940,9 @@ opes: OPES_METAD ARG=oh_z,h3o_z TEMP=300 PACE=500 BARRIER=75`,
       { system: "Glycine + 2000 waters", zhSystem: "甘氨酸 + 2000 水", independent: "1414.079", shared: "599.405", cuda: "5.315", sharedSpeedup: "2.36×", cudaSpeedup: "112.77×" },
     ],
     note:
-      "In a separate 58-water OPES test on one RTX 3090, both backends completed 500 ps. The mean MD step time was 2.506 ms with shared CPU and 1.713 ms with CUDA (1.46×). In a separate 50-step V100 timing for 464 waters, CUDA with a buffered list took 4.591 ms/step using a 4.0 Å cutoff, a 0.8 Å skin, and a stride of 25. CUDA with all pairs took 4.337 ms/step in that timing. Test both modes on your workload because list rebuilds, host transfers, and scalar reductions all contribute to the step time.",
+      "In a separate 58-water OPES test of the earlier implementation on one RTX 3090, both backends completed 500 ps. The mean MD step time was 2.506 ms with shared CPU and 1.713 ms with CUDA (1.46×). In a separate 50-step V100 timing for 464 waters, CUDA with a buffered list took 4.591 ms/step using a 4.0 Å cutoff, a 0.8 Å skin, and a stride of 25. CUDA with all pairs took 4.337 ms/step in that timing. Test both modes on your workload because list rebuilds, host transfers, and scalar reductions all contribute to the step time.",
     zhNote:
-      "另一组单 RTX 3090 的 58 水 OPES 测试中，两种后端均完成 500 ps，整步平均耗时从共享 CPU 的 2.506 ms 降到 CUDA 的 1.713 ms（1.46×）。另一次 V100 上的 464 水短测计时 50 步，CUDA 采用 4.0 Å 截断、0.8 Å 缓冲、每 25 步计划重建的邻表时耗时 4.591 ms/步，同次测试的 CUDA 全配对耗时 4.337 ms/步。邻表重建、主机数据传输及标量归约都占用整步时间，实际使用时应在目标体系上对比两种模式。",
+      "早期实现的另一组单 RTX 3090 的 58 水 OPES 测试中，两种后端均完成 500 ps，整步平均耗时从共享 CPU 的 2.506 ms 降到 CUDA 的 1.713 ms（1.46×）。另一次 V100 上的 464 水短测计时 50 步，CUDA 采用 4.0 Å 截断、0.8 Å 缓冲、每 25 步计划重建的邻表时耗时 4.591 ms/步，同次测试的 CUDA 全配对耗时 4.337 ms/步。邻表重建、主机数据传输及标量归约都占用整步时间，实际使用时应在目标体系上对比两种模式。",
     source: {
       label: "Benchmark protocols and additional timings · fork PR #2",
       zhLabel: "计时条件和更多性能结果 · 个人仓库 PR #2",
