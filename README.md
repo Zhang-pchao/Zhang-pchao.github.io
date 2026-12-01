@@ -10,7 +10,7 @@ A bilingual personal academic website with a compact, information-first layout.
 - `/cv` — education, appointments, visiting research, academic exchange, and honors
 - `/notes` — case-based research field notes connected to papers, code, and simulation systems
 - `/code` — research software, featured tutorials, and paper-specific source archives
-- `/code/reactive-voronoi` — Reactive Soft-Voronoi CV definitions, validation, and performance guidance
+- `/code/reactive-voronoi` — PLUMED installation, a CPU/CUDA quick start, and three Reactive Soft-Voronoi applications
 - `/code/dpgen2-cv-filter` — model-deviation plus PLUMED-CV candidate selection in DPGEN2
 - `/resources` — tutorials and recommended learning resources
 - `/contact` — affiliation, email, academic profiles, and social links
@@ -39,7 +39,7 @@ to publish from `main` at `/`.
   `site/src/App.jsx`, and responsive layout in `site/src/styles.css`.
 - The Reactive Soft-Voronoi guide is rendered at `/code/reactive-voronoi`.
   The guide uses the [official PLUMED source](https://github.com/plumed/plumed2/tree/master)
-  and the [upstream CUDA plugin instructions](https://github.com/plumed/plumed2/blob/master/plugins/reactive-voronoi-cuda/README.md).
+  and the [official GPU module instructions](https://github.com/plumed/plumed2/blob/master/src/gpu_voronoi/module.md).
   Guide figures and downloadable teaching coordinates live under
   `assets/reactive-voronoi/`.
 - `assets/reactive-voronoi/examples/` mirrors the numbered teaching fixtures in

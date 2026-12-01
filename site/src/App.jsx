@@ -257,17 +257,14 @@ const COPY = {
         ["actions", "Three CV Actions"],
         ["case-studies", "Worked examples"],
         ["keywords", "Keyword reference"],
-        ["validation", "Checks before biasing"],
-        ["performance", "Performance"],
         ["references", "References"],
       ],
       overview: "Overview",
       principle: "Scientific principle",
       installation: "Installation",
       runtimeBuild: "Build PLUMED from official master",
-      cudaBuild: "Build the optional CUDA library",
-      cudaBuildDocs: "CUDA build and device details",
-      loadDocs: "LOAD manual",
+      tryCuda: "Try CUDA on the same frame",
+      cudaBuildDocs: "Official GPU module instructions",
       driverTest: "Evaluate a trajectory with plumed driver",
       actions: "Three CV Actions",
       keywords: "Keyword reference",
@@ -287,8 +284,6 @@ const COPY = {
       readOutput: "How to read the output",
       trajectory: "Representative trajectory",
       provenance: "Data provenance",
-      outputValidation: "Checks before biasing",
-      performance: "Performance",
       references: "References",
       doi: "DOI",
     },
@@ -472,17 +467,14 @@ const COPY = {
         ["actions", "三个 CV Action"],
         ["case-studies", "应用案例"],
         ["keywords", "关键词速查"],
-        ["validation", "偏置前检查"],
-        ["performance", "性能"],
         ["references", "参考文献"],
       ],
       overview: "概览",
       principle: "科学原理",
       installation: "安装",
       runtimeBuild: "从官方主线构建 PLUMED",
-      cudaBuild: "构建可选 CUDA 库",
-      cudaBuildDocs: "CUDA 构建与设备设置",
-      loadDocs: "LOAD 官方手册",
+      tryCuda: "用同一帧试跑 CUDA",
+      cudaBuildDocs: "官方 GPU 模块说明",
       driverTest: "使用 plumed driver 读取轨迹",
       actions: "三个 CV Action",
       keywords: "关键词速查",
@@ -502,8 +494,6 @@ const COPY = {
       readOutput: "如何判读输出",
       trajectory: "代表性轨迹",
       provenance: "数据来源",
-      outputValidation: "偏置前检查",
-      performance: "性能",
       references: "参考文献",
       doi: "DOI",
     },
@@ -1422,15 +1412,7 @@ function ReactiveVoronoiPage({ copy, language }) {
               <h3>{copy.code.runtimeBuild}</h3>
               <pre><code>{guide.runtimeInstall}</code></pre>
             </div>
-            <div className="tutorial-step">
-              <h3>{copy.code.cudaBuild}</h3>
-              <p>{localized(guide, "CudaInstallText", language)}</p>
-              <pre><code>{guide.cudaInstall}</code></pre>
-              <div className="case-links">
-                <ExternalLink href={guide.cudaReadmeHref}>{copy.code.cudaBuildDocs}</ExternalLink>
-                <ExternalLink href={guide.loadHref}>{copy.code.loadDocs}</ExternalLink>
-              </div>
-            </div>
+            <ExternalLink href={guide.cudaReadmeHref}>{copy.code.cudaBuildDocs}</ExternalLink>
             <p className="callout">{localized(guide, "InstallCaution", language)}</p>
           </section>
 
@@ -1446,6 +1428,9 @@ function ReactiveVoronoiPage({ copy, language }) {
             <h3>{copy.code.driverTest}</h3>
             <pre><code>{guide.driverTest}</code></pre>
             <p>{localized(guide, "DriverResult", language)}</p>
+            <h3>{copy.code.tryCuda}</h3>
+            <p>{localized(guide, "CudaText", language)}</p>
+            <pre><code>{guide.cudaExample}</code></pre>
           </section>
 
           <section id="principle" className="guide-section">
@@ -1504,16 +1489,7 @@ function ReactiveVoronoiPage({ copy, language }) {
                 <h4>{copy.code.currentInput}</h4>
                 <pre className="large-code-block"><code>{caseStudy.code}</code></pre>
 
-                {caseStudy.execution && (
-                  <>
-                    <h4 id="water-execution">{localized(caseStudy.execution, "Title", language)}</h4>
-                    <p>{localized(caseStudy.execution, "Text", language)}</p>
-                    <pre className="compact-code-block"><code>{caseStudy.execution.load}</code></pre>
-                    <p>{localized(caseStudy.execution, "OptionsText", language)}</p>
-                    <pre className="large-code-block"><code>{caseStudy.execution.options}</code></pre>
-                    <p>{localized(caseStudy.execution, "Validation", language)}</p>
-                  </>
-                )}
+                {caseStudy.driver && <pre><code>{caseStudy.driver}</code></pre>}
 
                 <h4>{copy.code.paperBias}</h4>
                 <pre className="compact-code-block"><code>{caseStudy.biasCode}</code></pre>
@@ -1575,54 +1551,6 @@ function ReactiveVoronoiPage({ copy, language }) {
                 </tbody>
               </table>
             </div>
-          </section>
-
-          <section id="validation" className="guide-section">
-            <h2>{copy.code.outputValidation}</h2>
-            <ol className="guide-list">
-              {guide.validation.map((item) => (
-                <li key={item.text}>{localized(item, "Text", language)}</li>
-              ))}
-            </ol>
-          </section>
-
-          <section id="performance" className="guide-section">
-            <h2>{copy.code.performance}</h2>
-            <p>{localized(guide, "PerformanceText", language)}</p>
-            <h3 className="subsection-heading" id="benchmark-title">
-              {localized(guide.performanceBenchmark, "Title", language)}
-            </h3>
-            <p>{localized(guide.performanceBenchmark, "Text", language)}</p>
-            <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="benchmark-title">
-              <table className="guide-table" aria-labelledby="benchmark-title">
-                <thead>
-                  <tr>
-                    {guide.performanceBenchmark.columns.map((column) => (
-                      <th key={column.key} scope="col">
-                        {localized(column, "Label", language)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {guide.performanceBenchmark.rows.map((row) => (
-                    <tr key={row.system}>
-                      {guide.performanceBenchmark.columns.map((column) => (
-                        <td key={column.key}>
-                          {column.key === "system" ? localized(row, "System", language) : row[column.key]}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="callout">
-              {localized(guide.performanceBenchmark, "Note", language)}
-            </p>
-            <ExternalLink href={guide.performanceBenchmark.source.href}>
-              {localized(guide.performanceBenchmark.source, "Label", language)}
-            </ExternalLink>
           </section>
 
           <section id="references" className="guide-section">
@@ -1727,8 +1655,8 @@ function Dpgen2CvFilterPage({ copy, language }) {
             <div className="guide-crosslink">
               <p>
                 {text(
-                  "Need the full CV definition, atom mapping, and validation workflow?",
-                  "需要完整的 CV 定义、原子映射与验证流程？",
+                  "Need the full CV definition, atom mapping, and CUDA setup?",
+                  "需要完整的 CV 定义、原子映射与CUDA 设置？",
                 )}
               </p>
               <Link className="primary-link" to="/code/reactive-voronoi">
