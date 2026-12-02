@@ -10,7 +10,7 @@ const distAssets = resolve(dist, "assets");
 await copyFile(resolve(dist, "index.html"), resolve(dist, "404.html"));
 await writeFile(resolve(dist, ".nojekyll"), "");
 
-for (const route of ["code/reactive-voronoi", "resources"]) {
+for (const route of ["code/reactive-voronoi", "code/dpgen2-cv-filter", "resources"]) {
   const entry = resolve(dist, route);
   await mkdir(entry, { recursive: true });
   await copyFile(resolve(dist, "index.html"), resolve(entry, "index.html"));

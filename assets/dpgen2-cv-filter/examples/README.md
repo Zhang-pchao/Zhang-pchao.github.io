@@ -6,9 +6,10 @@ This compact bundle accompanies the bilingual tutorial at
 ## Files
 
 - `explore.cv-filter.fragment.json`: the relevant DPGEN2 exploration fragment.
-- `template.plumed`: the 58-water Reactive Soft-Voronoi/OPES input used in the
-  bounded 20 ps smoke test. Update atom selections and the plugin path for a new
-  structure.
+- `template.plumed`: the 58-water Reactive Soft-Voronoi/OPES input adapted for
+  the built-in Actions in PLUMED master. The original test loaded an external
+  plugin; the CV definitions and PRINT stride are unchanged. Adapt atom
+  selections for a new structure.
 - `template.lammps`: the matching short LAMMPS exploration template.
 - `selection_plot_data.csv`: 2001 aligned trajectory/CV/model-deviation rows,
   including trust, CV-eligibility, selected-frame, and region labels.
@@ -16,6 +17,10 @@ This compact bundle accompanies the bilingual tutorial at
   artifacts emitted by the selector.
 - `plot_cv_selection.py`: reproduces the three-stage tutorial figure from the
   compact CSV.
+
+For a new run, install [official DPGEN2 master](https://github.com/deepmodeling/dpgen2/tree/master).
+See the [upstream input reference](https://github.com/deepmodeling/dpgen2/blob/master/docs/input.md#plumed-cv-candidate-filtering).
+The JSON is an exploration fragment, not a complete submission input.
 
 ## Provenance and scope
 

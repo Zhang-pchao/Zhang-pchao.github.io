@@ -613,17 +613,18 @@ export const dpgen2CvFilterGuide = {
     "An active-learning workflow that keeps the original model-deviation trust window, then restricts candidates to user-defined PLUMED collective-variable regions and spreads the final labeling budget across the selected CV space. The worked example follows a 20 ps water-autoionization trajectory and links directly to the Reactive Soft-Voronoi guide used to define the reaction coordinates.",
   zhSummary:
     "该主动学习流程保留原有的模型偏差可信区间，随后用用户定义的 PLUMED 集体变量区域筛选候选构型，并在指定 CV 空间内分配最终标注预算。完整示例采用短时间水自电离轨迹，并与定义反应坐标的 Reactive Soft-Voronoi 教程直接联动。",
-  reviewedCommit: "b528c1c51cbeaa8f5488f7cf6f14431c81e49351",
-  installCode: `git clone --branch plumed-cv-filter https://github.com/Zhang-pchao/dpgen2.git
+  installCode: `git clone --branch master https://github.com/deepmodeling/dpgen2.git
 cd dpgen2
-python -m pip install -e .
+git rev-parse HEAD
+python -m pip install .
+python -c "from dpgen2.exploration.selector.plumed_cv_filter import PlumedCVFilter"
 
 # After adapting input.json and the templates:
 dpgen2 submit input.json`,
   status:
-    "The implementation currently lives on the Zhang-pchao/dpgen2 branch plumed-cv-filter and is proposed upstream in deepmodeling/dpgen2 PR #372. Pin the branch or commit and check the PR before production use.",
+    "PLUMED CV filtering is part of the official DPGEN2 master branch. Release v0.1.0 predates the feature; the installation below uses upstream source, not the original fork.",
   zhStatus:
-    "当前实现位于 Zhang-pchao/dpgen2 的 plumed-cv-filter 分支，并已通过 deepmodeling/dpgen2 PR #372 向上游提交。生产使用前应固定分支或 commit，并检查 PR 的最新状态。",
+    "PLUMED CV 筛选已并入 DPGEN2 官方 master 分支。v0.1.0 发布时尚未包含此功能；下文直接从官方源码安装，无需切换到个人分支。",
   sections: [
     { id: "overview", label: "Overview", zhLabel: "概览" },
     { id: "logic", label: "Selection logic", zhLabel: "筛选逻辑" },
@@ -636,29 +637,24 @@ dpgen2 submit input.json`,
   ],
   links: [
     {
-      label: "Feature branch",
-      zhLabel: "功能分支",
-      href: "https://github.com/Zhang-pchao/dpgen2/tree/plumed-cv-filter",
+      label: "Official DPGEN2 source",
+      zhLabel: "DPGEN2 官方源码",
+      href: "https://github.com/deepmodeling/dpgen2/tree/master",
     },
     {
       label: "Selector source",
       zhLabel: "筛选器源码",
-      href: "https://github.com/Zhang-pchao/dpgen2/blob/plumed-cv-filter/dpgen2/exploration/selector/plumed_cv_filter.py",
+      href: "https://github.com/deepmodeling/dpgen2/blob/master/dpgen2/exploration/selector/plumed_cv_filter.py",
     },
     {
       label: "Input documentation",
       zhLabel: "输入参数文档",
-      href: "https://github.com/Zhang-pchao/dpgen2/blob/plumed-cv-filter/docs/input.md#plumed-cv-candidate-filtering",
+      href: "https://github.com/deepmodeling/dpgen2/blob/master/docs/input.md#plumed-cv-candidate-filtering",
     },
     {
       label: "Focused tests",
       zhLabel: "聚焦测试",
-      href: "https://github.com/Zhang-pchao/dpgen2/blob/plumed-cv-filter/tests/exploration/test_plumed_cv_filter.py",
-    },
-    {
-      label: "Upstream PR #372",
-      zhLabel: "上游 PR #372",
-      href: "https://github.com/deepmodeling/dpgen2/pull/372",
+      href: "https://github.com/deepmodeling/dpgen2/blob/master/tests/exploration/test_plumed_cv_filter.py",
     },
     {
       label: "Download example bundle",
@@ -781,13 +777,12 @@ dpgen2 submit input.json`,
   zhPlumedIntro:
     "水体系示例使用 Reactive Soft-Voronoi Action 描述离子生成以及 OH⁻/H₃O⁺ 分离，不预先固定某个氧原子的离子身份。PRINT 中的 reaction_progress 与 separation 标签直接成为 DPGEN2 的 condition 键。",
   plumedCode: `UNITS LENGTH=A
-LOAD FILE=/absolute/path/to/ReactiveVoronoi.so
 
 WaterO: GROUP ATOMS=1-172:3
 WaterH: GROUP ATOMS=2-173:3,3-174:3
 
-reaction_progress: VORONOI_COORDINATION ...
-separation: VORONOI_DISTANCE ...
+reaction_progress: VORONOI_COORDINATION CENTERS=WaterO ASSIGNED=WaterH KAPPA=5 REFERENCE=2 SELECT=WaterO POWER=2
+separation: VORONOI_DISTANCE CENTERS=WaterO ASSIGNED=WaterH KAPPA=8 REFERENCE=2 GROUP1=WaterO
 
 PRINT ARG=reaction_progress,separation STRIDE=10 FILE=COLVAR RESTART=NO`,
   plumedNotes: [
@@ -804,8 +799,8 @@ PRINT ARG=reaction_progress,separation STRIDE=10 FILE=COLVAR RESTART=NO`,
       zhText: "区域边界采用 COLVAR 实际写出的单位；本例通过 UNITS LENGTH=A 明确使用 Å。",
     },
     {
-      text: "Compile a custom Action with the same PLUMED installation used by LAMMPS, then load the resulting shared library with LOAD.",
-      zhText: "自定义 Action 应使用与 LAMMPS 相同的 PLUMED 安装编译，再通过 LOAD 载入共享库。",
+      text: "Official PLUMED master includes both Voronoi Actions. LOAD is needed only for an external implementation compiled against the PLUMED build used by LAMMPS.",
+      zhText: "PLUMED 官方 master 已内置这两个 Voronoi Action。只有使用外置实现时才需要 LOAD，且须用 LAMMPS 实际调用的那套 PLUMED 编译。",
     },
   ],
   samplingIntro:
@@ -888,8 +883,8 @@ PRINT ARG=reaction_progress,separation STRIDE=10 FILE=COLVAR RESTART=NO`,
 0,1399,13.99,0.07545070,separated_segment,"separated_segment:reaction_progress=5,separation=7",...`,
   reproducibilitySteps: [
     {
-      text: "Clone Zhang-pchao/dpgen2 at branch plumed-cv-filter and install the checkout in editable mode with python -m pip install -e .",
-      zhText: "克隆 Zhang-pchao/dpgen2 的 plumed-cv-filter 分支，并用 python -m pip install -e . 进行开发者模式安装。",
+      text: "Record the upstream commit printed during installation. If the selector runs in a workflow container, use the same DPGEN2 revision there as on the submission host.",
+      zhText: "记录安装时输出的官方提交号。如果筛选步骤在工作流容器中运行，容器内的 DPGEN2 也应与提交端使用同一版本。",
     },
     {
       text: "Prepare committee models, a structure, matching LAMMPS/PLUMED templates, a COLVAR PRINT stride identical to traj_freq, and explicit time-alignment start and step values.",

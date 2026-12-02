@@ -1,6 +1,6 @@
 # 58 waters with O,H,H atom ordering. Adapt atom selections for a new system.
 UNITS LENGTH=A
-LOAD FILE=/absolute/path/to/ReactiveVoronoi.so
+# Official PLUMED master provides the Voronoi Actions used below.
 
 WaterO: GROUP ATOMS=1-172:3
 WaterH: GROUP ATOMS=2-173:3,3-174:3

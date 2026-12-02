@@ -1356,8 +1356,7 @@ function Dpgen2CvFilterPage({ copy, language }) {
             </div>
             <p className="callout">
               <strong>{text("Feature status", "功能状态")}.</strong>{" "}
-              {localized(guide, "Status", language)} {text("Reviewed commit", "核对 commit")}:{" "}
-              <code>{guide.reviewedCommit.slice(0, 7)}</code>.
+              {localized(guide, "Status", language)}
             </p>
           </section>
 
