@@ -17,7 +17,7 @@ import {
   publications,
   reactiveVoronoiGuide,
   recommendedResourceGroups,
-  researchProjects,
+  researchQuestions,
   socialLinks,
   technicalNotes,
   tutorials,
@@ -118,9 +118,7 @@ const COPY = {
       ["/research", "Research"],
       ["/publications", "Publications"],
       ["/cv", "CV"],
-      ["/notes", "Field Notes"],
       ["/code", "Code"],
-      ["/resources", "Resources"],
       ["/contact", "Contact"],
     ],
     header: {
@@ -143,48 +141,13 @@ const COPY = {
         "Postdoctoral Fellow",
         "Center for Combustion Energy, Tsinghua University",
       ],
-      bio: "I am working on computational chemistry and molecular simulation. My research focuses on aqueous interfaces, water self-ions, nanobubble dynamics, and reaction mechanisms using machine-learned potentials and enhanced sampling. I received my Ph.D. from Tsinghua University and my bachelor's degree from Huazhong University of Science and Technology. I was also a visiting Ph.D. researcher at the Italian Institute of Technology.",
+      bio: "I use molecular simulations to study ions at aqueous interfaces, nitrogen nanobubbles, and proton transfer. I am interested in how the local solvent environment changes bubble stability and reaction pathways.",
       academicProfiles: "Academic profiles",
-      researchInterests: "Research Interests",
       selectedPublications: "Selected Publications",
       fullList: "Full list",
-      movies: "Research Movies",
-      movieIntro:
-        "Looped, muted previews of proton-transfer and nanobubble dynamics from published Supporting Information videos.",
-      outreach: "Outreach and Notes",
-      more: "More",
     },
-    researchAreas: [
-      {
-        number: "01",
-        title: "Deep-potential molecular dynamics and enhanced sampling",
-        description:
-          "Method development and integrated workflows that combine machine-learned potential-energy surfaces with free-energy and rare-event sampling.",
-      },
-      {
-        number: "02",
-        title: "Ion distributions and reactions at gas–liquid–solid interfaces",
-        description:
-          "Molecular mechanisms governing water self-ions, charge organization, solvation, and reactivity across heterogeneous aqueous interfaces.",
-      },
-      {
-        number: "03",
-        title: "Micro- and nanobubble dynamics",
-        description:
-          "Nucleation, dissolution, interfacial charge, and stability control of nanobubbles under changing chemical and thermal environments.",
-      },
-      {
-        number: "04",
-        title: "Competing reactions under coupled electric-field and interface effects",
-        description:
-          "How external fields, partial solvation, and ion-pair separation reshape reaction thermodynamics, kinetics, and preferred pathways.",
-      },
-    ],
     research: {
       title: "Research",
-      repositories: "Research Repositories",
-      completeArchive: "Complete archive",
-      outreach: "Outreach and Notes",
     },
     publications: {
       title: "Publications",
@@ -289,15 +252,6 @@ const COPY = {
     },
     notes: {
       title: "Research Field Notes",
-      intro:
-        "Notes from real simulation projects: CV design, model validation, enhanced sampling choices, interfacial analysis, failed attempts, and reproducible research capsules.",
-      searchLabel: "Search notes",
-      searchPlaceholder: "Search Voronoi, glycine, nanobubble...",
-      allCategories: "All",
-      system: "System",
-      methodValue: "Method value",
-      links: "Paper and code",
-      empty: "No notes match this search.",
     },
     contact: {
       title: "Contact",
@@ -335,9 +289,7 @@ const COPY = {
       ["/research", "研究"],
       ["/publications", "论文"],
       ["/cv", "简历"],
-      ["/notes", "研究札记"],
       ["/code", "代码"],
-      ["/resources", "资源"],
       ["/contact", "联系"],
     ],
     header: {
@@ -357,48 +309,13 @@ const COPY = {
     home: {
       name: "章鹏超",
       position: ["博士后", "清华大学燃烧能源中心"],
-      bio: "我从事计算化学与分子模拟研究，关注水相界面、水自解离离子、纳米气泡动力学以及反应机理，主要使用深度势能模型与增强采样方法。我在清华大学获得博士学位，在华中科技大学获得学士学位，并曾在意大利理工学院进行博士访问研究。",
+      bio: "我用分子模拟研究水界面的离子、氮气纳米气泡和质子转移，关注局部溶剂环境如何改变气泡的稳定性与化学反应路径。",
       academicProfiles: "学术主页",
-      researchInterests: "研究方向",
       selectedPublications: "代表论文",
       fullList: "完整列表",
-      movies: "研究视频",
-      movieIntro:
-        "这里展示两项已发表工作的支持信息视频，循环静音播放，便于快速了解质子转移和纳米气泡演化过程。",
-      outreach: "推送与宣传",
-      more: "更多",
     },
-    researchAreas: [
-      {
-        number: "01",
-        title: "深度势能分子动力学与增强采样",
-        description:
-          "发展并整合深度势能模型、自由能计算与稀有事件采样方法，构建面向复杂反应体系的模拟工作流。",
-      },
-      {
-        number: "02",
-        title: "气-液-固界面的离子分布与反应",
-        description:
-          "研究水自解离离子、电荷组织、溶剂化结构与界面反应性在非均相水环境中的分子机制。",
-      },
-      {
-        number: "03",
-        title: "微纳米气泡动力学",
-        description:
-          "研究纳米气泡的成核、溶解、界面电荷与稳定性调控，关注化学与热环境变化下的演化机制。",
-      },
-      {
-        number: "04",
-        title: "电场与界面耦合效应下的竞争反应",
-        description:
-          "研究外加电场、局域溶剂化与离子对分离如何改变反应热力学、动力学与优势路径。",
-      },
-    ],
     research: {
       title: "研究",
-      repositories: "研究仓库",
-      completeArchive: "完整归档",
-      outreach: "推送与宣传",
     },
     publications: {
       title: "论文",
@@ -499,15 +416,6 @@ const COPY = {
     },
     notes: {
       title: "研究札记",
-      intro:
-        "记录真实模拟研究中的 CV 设计、模型验证、增强采样取舍、界面分析、失败经验和可复现实验片段。",
-      searchLabel: "检索札记",
-      searchPlaceholder: "搜索 Voronoi、甘氨酸、纳米气泡...",
-      allCategories: "全部",
-      system: "模拟体系",
-      methodValue: "方法价值",
-      links: "论文与代码",
-      empty: "没有匹配的札记。",
     },
     contact: {
       title: "联系",
@@ -625,11 +533,13 @@ function Header({ copy, language, onLanguageChange }) {
   );
 }
 
-function Footer() {
+function Footer({ language }) {
   return (
     <footer className="site-footer">
       <div className="section-shell footer-inner">
-        <span>© {new Date().getFullYear()} Pengchao Zhang</span>
+        <span>© {new Date().getFullYear()} {language === "zh" ? "章鹏超" : "Pengchao Zhang"}</span>
+        <Link to="/notes">{language === "zh" ? "研究札记" : "Field Notes"}</Link>
+        <Link to="/resources">{language === "zh" ? "资源" : "Resources"}</Link>
       </div>
     </footer>
   );
@@ -696,7 +606,7 @@ function PublicationEntry({ publication, copy, language = "en", compact = false 
         )}
       </div>
       <div className="publication-copy">
-        <h2>{title}</h2>
+        {compact ? <h3><ExternalLink href={publication.doi}>{title}</ExternalLink></h3> : <h2>{title}</h2>}
         {!compact && (
           <p>
             {authorsBefore}<strong>Pengchao Zhang</strong>{authorsAfter}
@@ -705,7 +615,7 @@ function PublicationEntry({ publication, copy, language = "en", compact = false 
         <p className="publication-details">
           {compact ? publication.journal : details}
         </p>
-        <LinkGroup publication={publication} copy={copy} />
+        {!compact && <LinkGroup publication={publication} copy={copy} />}
       </div>
       {!compact && publication.toc && (
         <img
@@ -719,175 +629,75 @@ function PublicationEntry({ publication, copy, language = "en", compact = false 
   );
 }
 
-function MovieShowcase({ copy, language }) {
+function ResearchMovies({ group, language }) {
+  if (!group) return null;
   return (
-    <section className="content-section movie-section">
-      <h2>{copy.home.movies}</h2>
-      <p className="section-note">{copy.home.movieIntro}</p>
-      <div className="movie-groups">
-        {movieGroups.map((group) => (
-          <article key={group.key} className="movie-group">
-            <div className="section-heading">
-              <h3>{group.title[language]}</h3>
-              <ExternalLink href={group.sourceHref}>DOI</ExternalLink>
-            </div>
-            <p>{group.source[language]}</p>
-            <div className="movie-grid">
-              {group.videos.map((movie) => (
-                <figure key={movie.src} className="movie-card">
-                  <video
-                    src={movie.src}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    controls
-                    preload="metadata"
-                    aria-label={movie.title[language]}
-                  />
-                  <figcaption>{movie.title[language]}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </article>
+    <details className="movie-group topic-movies">
+      <summary>{language === "zh" ? "支持信息视频" : "Supporting Information videos"} · {group.title[language]}</summary>
+      <p>{group.source[language]} <ExternalLink href={group.sourceHref}>DOI</ExternalLink></p>
+      <div className="movie-grid">
+        {group.videos.map((movie) => (
+          <figure key={movie.src} className="movie-card">
+            <video src={movie.src} muted playsInline controls preload="none" aria-label={movie.title[language]} />
+            <figcaption>{movie.title[language]}</figcaption>
+          </figure>
         ))}
       </div>
-    </section>
+    </details>
   );
 }
 
 function HomePage({ copy, language }) {
-  const featured = publications.filter((publication) => publication.featured);
-  const featuredOutreach = outreachLinks.slice(0, 4);
-
+  const zh = language === "zh";
   return (
     <main className="section-shell">
-      <section className="home-intro">
-        <div className="home-text">
+      <section className="profile-lead">
+        <header>
           <h1>{copy.home.name}</h1>
-          <p className="position">
-            {copy.home.position[0]}<br />
-            {copy.home.position[1]}
-          </p>
+          <p>{copy.home.position.map((line) => <span key={line}>{line}</span>)}</p>
+        </header>
+        <img className="profile-original" src="/assets/pengchao-zhang.jpg" alt={copy.home.name} width="1000" height="1400" />
+        <div className="profile-summary">
           <p>{copy.home.bio}</p>
           <div className="inline-links" aria-label={copy.home.academicProfiles}>
-            {profileLinks.map((link) => (
-              <ExternalLink key={link.label} href={link.href}>
-                {link.label}
-              </ExternalLink>
+            {profileLinks.filter(({ label }) => ["Google Scholar", "ORCID", "GitHub"].includes(label)).map((link) => (
+              <ExternalLink key={link.href} href={link.href}>{link.label}</ExternalLink>
             ))}
           </div>
         </div>
-        <img
-          className="profile-photo"
-          src="/assets/pengchao-zhang.jpg"
-          alt="Pengchao Zhang"
-          width="1000"
-          height="1400"
-        />
       </section>
-
-      <MovieShowcase copy={copy} language={language} />
-
-      <section className="content-section">
-        <h2>{copy.home.researchInterests}</h2>
-        <ul className="plain-list">
-          {copy.researchAreas.map((area) => (
-            <li key={area.number}>{area.title}</li>
-          ))}
-        </ul>
-      </section>
-
       <section className="content-section">
         <div className="section-heading">
           <h2>{copy.home.selectedPublications}</h2>
           <Link to="/publications">{copy.home.fullList}</Link>
         </div>
-        <div className="publication-stack">
-          {featured.map((publication) => (
-            <PublicationEntry
-              key={publication.doi}
-              publication={publication}
-              copy={copy}
-              language={language}
-              compact
-            />
-          ))}
-        </div>
+        {publications.filter((paper) => paper.featured).map((publication) => (
+          <PublicationEntry key={publication.doi} publication={publication} copy={copy} language={language} compact />
+        ))}
       </section>
-
-      <section className="content-section">
-        <div className="section-heading">
-          <h2>{copy.home.outreach}</h2>
-          <Link to="/research">{copy.home.more}</Link>
-        </div>
-        <div className="resource-list">
-          {featuredOutreach.map((item) => (
-            <article key={item.href}>
-              <h3>
-                <ExternalLink href={item.href}>
-                  {localized(item, "Title", language)}
-                </ExternalLink>
-              </h3>
-              <p>{localized(item, "Description", language)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <nav className="index-links" aria-label={zh ? "继续阅读" : "Explore"}>
+        <Link to="/research">{zh ? "研究问题与模拟视频" : "Research questions and simulation movies"} →</Link>
+        <Link to="/code">{zh ? "科研代码与使用指南" : "Research code and practical guides"} →</Link>
+      </nav>
     </main>
   );
 }
 
 function ResearchPage({ copy, language }) {
+  const zh = language === "zh";
   return (
     <main>
       <PageTitle>{copy.research.title}</PageTitle>
-      <div className="section-shell page-content">
-        <section className="research-list">
-          {copy.researchAreas.map((area) => (
-            <article key={area.number}>
-              <h2>{area.title}</h2>
-              <p>{area.description}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="content-section">
-          <div className="section-heading">
-            <h2>{copy.research.repositories}</h2>
-            <ExternalLink href="https://github.com/Zhang-pchao/research">
-              {copy.research.completeArchive}
-            </ExternalLink>
-          </div>
-          <div className="resource-list">
-            {researchProjects.map((project) => (
-              <article key={project.title}>
-                <h3>
-                  <ExternalLink href={project.href}>
-                    {localized(project, "Title", language)}
-                  </ExternalLink>
-                </h3>
-                <p>{localized(project, "Description", language)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="content-section">
-          <h2>{copy.research.outreach}</h2>
-          <div className="resource-list">
-            {outreachLinks.map((item) => (
-              <article key={item.href}>
-                <h3>
-                  <ExternalLink href={item.href}>
-                    {localized(item, "Title", language)}
-                  </ExternalLink>
-                </h3>
-                <p>{localized(item, "Description", language)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+      <div className="section-shell page-content reading-index">
+        {researchQuestions.map((topic) => (
+          <section className="reading-item" key={topic.doi}>
+            <h2>{localized(topic, "Title", language)}</h2>
+            <p>{localized(topic, "Description", language)}</p>
+            <ExternalLink href={`https://doi.org/${topic.doi}`}>{zh ? "相关论文" : "Related paper"}</ExternalLink>
+            <ResearchMovies group={movieGroups.find((group) => group.key === topic.movie)} language={language} />
+          </section>
+        ))}
+        <Link to="/notes">{zh ? "研究札记：模拟中的方法判断" : "Field notes: decisions behind the simulations"} →</Link>
       </div>
     </main>
   );
@@ -1086,115 +896,21 @@ function CvPage({ copy }) {
 }
 
 function NotesPage({ copy, language }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const normalizedQuery = query.trim().toLowerCase();
-  const categories = Array.from(
-    new Map(
-      technicalNotes.map((note) => [
-        note.category,
-        localized(note, "Category", language),
-      ]),
-    ),
-  );
-  const visibleNotes = technicalNotes.filter((note) => {
-    const matchesCategory = category === "all" || note.category === category;
-    const searchableText = [
-      localized(note, "Title", language),
-      localized(note, "Description", language),
-      localized(note, "Category", language),
-      localized(note, "System", language),
-      localized(note, "Value", language),
-      note.tags.join(" "),
-      note.links?.map((link) => localized(link, "Label", language)).join(" "),
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
-  });
-
   return (
     <main>
       <PageTitle>{copy.notes.title}</PageTitle>
-      <div className="section-shell page-content">
-        <p className="notes-intro">{copy.notes.intro}</p>
-
-        <div className="notes-toolbar">
-          <label className="notes-search">
-            <span>{copy.notes.searchLabel}</span>
-            <input
-              type="search"
-              value={query}
-              placeholder={copy.notes.searchPlaceholder}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <div className="note-filters" aria-label={copy.notes.searchLabel}>
-            <button
-              className={category === "all" ? "active" : undefined}
-              type="button"
-              aria-pressed={category === "all"}
-              onClick={() => setCategory("all")}
-            >
-              {copy.notes.allCategories}
-            </button>
-            {categories.map(([key, label]) => (
-              <button
-                key={key}
-                className={category === key ? "active" : undefined}
-                type="button"
-                aria-pressed={category === key}
-                onClick={() => setCategory(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {visibleNotes.length > 0 ? (
-          <div className="notes-grid">
-            {visibleNotes.map((note) => (
-              <article className="note-card" key={note.title}>
-                <div className="note-meta">
-                  <span className="note-category">
-                    {localized(note, "Category", language)}
-                  </span>
-                  <span className="status-pill">
-                    {localized(note, "Status", language)}
-                  </span>
-                </div>
-                <h2>{localized(note, "Title", language)}</h2>
-                <p>{localized(note, "Description", language)}</p>
-                <p className="note-system">
-                  <span>{copy.notes.system}</span>
-                  {localized(note, "System", language)}
-                </p>
-                <p className="note-value">
-                  <span>{copy.notes.methodValue}</span>
-                  {localized(note, "Value", language)}
-                </p>
-                <div className="tag-list">
-                  {note.tags.map((tag) => (
-                    <span className="tag-pill" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="note-links" aria-label={copy.notes.links}>
-                  {note.links.map((link) => (
-                    <ExternalLink key={link.href} href={link.href}>
-                      {localized(link, "Label", language)}
-                    </ExternalLink>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="notes-empty">{copy.notes.empty}</p>
-        )}
+      <div className="section-shell page-content reading-index">
+        {technicalNotes.map((note) => (
+          <article className="reading-item" key={note.title}>
+            <h2>{localized(note, "Title", language)}</h2>
+            <p>{localized(note, "Value", language)}</p>
+            <div className="inline-links">
+              {note.links.map((link) => (
+                <ExternalLink key={link.href} href={link.href}>{localized(link, "Label", language)}</ExternalLink>
+              ))}
+            </div>
+          </article>
+        ))}
       </div>
     </main>
   );
@@ -1844,11 +1560,17 @@ function ResourcesPage({ copy, language }) {
           </div>
         </section>
 
-        <section className="content-section notes-section">
-          <h2>{copy.resources.notes}</h2>
-          <p>{copy.resources.notesText}</p>
-          <Link to="/notes">{copy.resources.notesLink}</Link>
-        </section>
+        <details className="media-archive">
+          <summary>{language === "zh" ? "报道与延伸阅读" : "Media & Outreach"}</summary>
+          <ul>
+            {outreachLinks.map((item) => (
+              <li key={item.href}>
+                <ExternalLink href={item.href}>{localized(item, "Title", language)}</ExternalLink>
+                <span>{localized(item, "Platform", language)} · {language === "zh" ? "中文" : "In Chinese"}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </main>
   );
@@ -1972,7 +1694,7 @@ function AppLayout() {
         <Route path="/contact" element={<ContactPage copy={copy} />} />
         <Route path="*" element={<NotFoundPage copy={copy} />} />
       </Routes>
-      <Footer />
+      <Footer language={language} />
     </>
   );
 }

@@ -934,137 +934,33 @@ PRINT ARG=reaction_progress,separation STRIDE=10 FILE=COLVAR RESTART=NO`,
 
 export const technicalNotes = [
   {
-    title: "Water self-ions at interfaces: from double layers to Voronoi CVs",
-    zhTitle: "界面水自解离离子：从双分子层分布到 Voronoi CV",
-    category: "Interfacial ions",
-    zhCategory: "界面离子",
-    system:
-      "Air-water and air(oil)-water slab systems; H₃O⁺/OH⁻ identity, charge, distance, diffusion, and interfacial location.",
-    zhSystem:
-      "空气-水与空气（油）-水 slab 体系；H₃O⁺/OH⁻ 的身份、电荷、距离、扩散和界面位置。",
-    tags: ["H₃O⁺", "OH⁻", "Voronoi CV", "OPES-DPMD", "slab"],
-    description:
-      "A case note on turning an interfacial acidity question into reusable CVs, analysis scripts, diffusion checks, and figure workflows.",
-    zhDescription:
-      "记录如何把界面酸碱性问题转化为可复用的 CV、分析脚本、扩散检查和作图流程。",
-    value:
-      "The reusable part is the decision record: how to define where an ion is, which ion it is, and whether an apparent interfacial preference is robust to the coordinate choice.",
-    zhValue:
-      "真正值得备份的是方法判断：怎样定义离子在哪里、它是哪一种离子，以及表观界面偏好是否依赖坐标选择。",
-    status: "Field note",
-    zhStatus: "研究札记",
+    title: "Does an interfacial preference depend on how the ion is located?",
+    zhTitle: "换一种离子位置的定义，界面偏好还成立吗？",
+    value: "An oxygen label stays with an atom, not with the excess proton or proton hole. In an interfacial slab I read the position relative to the interface together with the coordination defect: a small position signal alone need not mean the ion moved to the midplane.",
+    zhValue: "氧原子编号跟着原子走，不会随多余的质子或质子空穴一起转移。在界面液膜里，我把相对界面的位置与配位缺陷一起看：位置坐标变小，不一定是离子真的移到了液膜中面。",
     links: [
-      {
-        label: "Paper: air-water double layer",
-        zhLabel: "论文：空气-水界面双分子层分布",
-        href: "https://doi.org/10.1021/acsphyschemau.3c00076",
-      },
-      {
-        label: "Paper: air(oil)-water interfaces",
-        zhLabel: "论文：空气（油）-水界面",
-        href: "https://doi.org/10.1021/acs.langmuir.4c05004",
-      },
-      {
-        label: "Code: DoubleLayerAirWater",
-        zhLabel: "代码：DoubleLayerAirWater",
-        href: "https://github.com/Zhang-pchao/DoubleLayerAirWater",
-      },
-      {
-        label: "Code: OilWaterInterface Voronoi CVs",
-        zhLabel: "代码：OilWaterInterface Voronoi CVs",
-        href: "https://github.com/Zhang-pchao/OilWaterInterface/tree/main/Voronoi_CVs",
-      },
+      { label: "Interfacial free energies", zhLabel: "界面自由能论文", href: "https://doi.org/10.1021/acs.langmuir.4c05004" },
+      { label: "Position CV implementation", zhLabel: "位置坐标的实现", href: "https://github.com/Zhang-pchao/OilWaterInterface/tree/main/Voronoi_CVs" },
     ],
   },
   {
-    title: "Glycine tautomerism: proton transfer as a model-CV-sampling problem",
-    zhTitle: "甘氨酸互变异构：把质子转移作为模型-CV-采样耦合问题",
-    category: "Reactive sampling",
-    zhCategory: "反应采样",
-    system:
-      "Solvated glycine; intramolecular, H₃O⁺-mediated, and OH⁻-mediated proton-transfer pathways.",
-    zhSystem:
-      "水溶液中的甘氨酸；分子内、H₃O⁺ 介导和 OH⁻ 介导的质子转移路径。",
-    tags: ["glycine", "DeePKS", "DeePMD", "OPES", "proton transfer"],
-    description:
-      "Connects ab initio and DeePKS/DeePMD model building, OPES enhanced sampling, Voronoi CVs, kinetics, and movie post-processing.",
-    zhDescription:
-      "串联从 ab initio 与 DeePKS/DeePMD 建模，到 OPES 增强采样、Voronoi CV、动力学分析和视频后处理的流程。",
-    value:
-      "Use this as a casebook for why low training loss is not enough: the reaction coordinate, water-ion identity, model coverage, and trajectory evidence have to agree.",
-    zhValue:
-      "这类笔记的价值在于说明为什么训练 loss 低还不够：反应坐标、水自离子身份、模型覆盖范围和轨迹证据必须相互一致。",
-    status: "Field note",
-    zhStatus: "研究札记",
+    title: "Why is low training error not enough for glycine proton transfer?",
+    zhTitle: "为什么训练误差低，还不能说明甘氨酸质子转移采对了？",
+    value: "A training error does not tell me which proton-transfer pathways the trajectory visited. I compare the protonation and separation coordinates with the atomic motion to distinguish direct transfer from transfer mediated by H₃O⁺ or OH⁻.",
+    zhValue: "训练误差不能告诉我轨迹实际走过哪条路径。我把质子化程度、缺陷间距与原子运动对照，区分分子内直接转移，以及由 H₃O⁺ 或 OH⁻ 介导的转移。",
     links: [
-      {
-        label: "Paper: solvated glycine tautomerism",
-        zhLabel: "论文：溶液中甘氨酸互变异构",
-        href: "https://doi.org/10.1021/acs.jcim.4c00273",
-      },
-      {
-        label: "Code: GlycineTautomerism",
-        zhLabel: "代码：GlycineTautomerism",
-        href: "https://github.com/Zhang-pchao/GlycineTautomerism",
-      },
-      {
-        label: "Code: Voronoi collective variables",
-        zhLabel: "代码：Voronoi 集体变量",
-        href: "https://github.com/Zhang-pchao/GlycineTautomerism/tree/main/Voronoi_collective_variables",
-      },
-      {
-        label: "Workflow: enhanced sampling inputs",
-        zhLabel: "工作流：增强采样输入",
-        href: "https://github.com/Zhang-pchao/GlycineTautomerism/tree/main/Enhanced_Sampling",
-      },
+      { label: "Pathways in solvated glycine", zhLabel: "甘氨酸质子转移路径", href: "https://doi.org/10.1021/acs.jcim.4c00273" },
+      { label: "Sampling inputs", zhLabel: "增强采样输入", href: "https://github.com/Zhang-pchao/GlycineTautomerism/tree/main/Enhanced_Sampling" },
     ],
   },
   {
-    title: "Ion-regulated nanobubbles: from bulk N₂ bubbles to TiO₂-water interfaces",
-    zhTitle: "离子调控纳米气泡：从体相 N₂ 气泡到 TiO₂-水界面",
-    category: "Nanobubbles",
-    zhCategory: "纳米气泡",
-    system:
-      "Nitrogen nanobubbles in water and near TiO₂-water interfaces; H₃O⁺/OH⁻ environments, N₂ clusters, surface species, and bubble stability.",
-    zhSystem:
-      "水中及 TiO₂-水界面附近的氮气纳米气泡；H₃O⁺/OH⁻ 环境、N₂ 团簇、表面物种和气泡稳定性。",
-    tags: ["nanobubble", "N₂", "TiO₂-water", "Deep Potential", "cluster analysis"],
-    description:
-      "Bridges ion-modulated bubble dissolution and stability with surface-assisted bubble nucleation, using DP training, OPES-DPMD, cluster tracking, and movie/figure workflows.",
-    zhDescription:
-      "把离子调控气泡溶解/稳定性与表面辅助气泡成核联系起来，覆盖 DP 训练、OPES-DPMD、团簇追踪和图/视频后处理。",
-    value:
-      "This backs up choices that generic AI cannot infer from package docs: what counts as the bubble, how to track it through PBC, and how ions, N₂, and surface species are separated in analysis.",
-    zhValue:
-      "这类备份记录的是通用 AI 难以从软件文档中推断的选择：怎样定义气泡、如何跨 PBC 追踪，以及分析中如何区分离子、N₂ 和表面物种。",
-    status: "Field note",
-    zhStatus: "研究札记",
+    title: "Did the bubble split, or did it cross the periodic boundary?",
+    zhTitle: "气泡真的分裂了，还是跨过了周期边界？",
+    value: "A cluster of N₂ molecules can appear on opposite sides of a periodic box. Before interpreting a change in bubble size, I check which molecules remain connected across the boundary and distinguish dissolved N₂ from gas in the cluster.",
+    zhValue: "同一团 N₂ 分子可能同时出现在周期盒的两端。在解释气泡大小变化之前，我先检查跨边界的分子是否仍然连通，再区分团簇中的气体和已经溶入水中的 N₂。",
     links: [
-      {
-        label: "Paper: ion-regulated N₂ nanobubbles",
-        zhLabel: "论文：离子调控 N₂ 纳米气泡",
-        href: "https://doi.org/10.1021/jacs.4c06641",
-      },
-      {
-        label: "Paper: ion-modulated Ostwald ripening",
-        zhLabel: "论文：离子调控 Ostwald 熟化动力学",
-        href: "https://doi.org/10.1021/jacs.6c08865",
-      },
-      {
-        label: "Code: N2BubbleIon",
-        zhLabel: "代码：N2BubbleIon",
-        href: "https://github.com/Zhang-pchao/N2BubbleIon",
-      },
-      {
-        label: "Paper: TiO₂-water nanobubble nucleation",
-        zhLabel: "论文：TiO₂-水界面纳米气泡成核",
-        href: "https://doi.org/10.1021/jacs.6c05480",
-      },
-      {
-        label: "Code: OPES-DPMD-Bubble-TiO2",
-        zhLabel: "代码：OPES-DPMD-Bubble-TiO2",
-        href: "https://github.com/Zhang-pchao/research/tree/main/OPES-DPMD-Bubble-TiO2",
-      },
+      { label: "Nanobubbles in water", zhLabel: "水中氮气纳米气泡论文", href: "https://doi.org/10.1021/jacs.4c06641" },
+      { label: "Simulation archive", zhLabel: "模拟归档", href: "https://github.com/Zhang-pchao/N2BubbleIon" },
     ],
   },
 ];
@@ -1306,67 +1202,29 @@ export const recommendedResourceGroups = [
   },
 ];
 
-export const researchAreas = [
+export const researchQuestions = [
   {
-    number: "01",
-    title: "Deep-potential molecular dynamics and enhanced sampling",
-    description:
-      "Method development and integrated workflows that combine machine-learned potential-energy surfaces with free-energy and rare-event sampling.",
+    title: "Where do H₃O⁺ and OH⁻ reside at aqueous interfaces?",
+    zhTitle: "H₃O⁺ 和 OH⁻ 在水界面如何分布？",
+    description: "We compare air–water and oil–water interfaces using free-energy profiles that follow proton transfer rather than a fixed oxygen label.",
+    zhDescription: "我们比较空气–水和油–水界面，用能跟踪质子转移的自由能坐标描述离子分布，而不是把某个氧原子永久标记为离子。",
+    doi: "10.1021/acs.langmuir.4c05004",
   },
   {
-    number: "02",
-    title: "Ion distributions and reactions at gas–liquid–solid interfaces",
-    description:
-      "Molecular mechanisms governing water self-ions, charge organization, solvation, and reactivity across heterogeneous aqueous interfaces.",
+    title: "How do ions change the fate of a nitrogen nanobubble?",
+    zhTitle: "离子如何影响氮气纳米气泡的演化？",
+    description: "From a single N₂ bubble in water to a pair exchanging gas, we examine how the surrounding ions affect dissolution and growth. At TiO₂–water interfaces, the solid surface provides another site for nucleation.",
+    zhDescription: "从水中的单个 N₂ 气泡，到相互交换气体的一对气泡，我们关注周围离子如何影响溶解与生长。在 TiO₂–水界面，固体表面还为成核提供了不同的环境。",
+    doi: "10.1021/jacs.6c08865",
+    movie: "nanobubble",
   },
   {
-    number: "03",
-    title: "Micro- and nanobubble dynamics",
-    description:
-      "Nucleation, dissolution, interfacial charge, and stability control of nanobubbles under changing chemical and thermal environments.",
-  },
-  {
-    number: "04",
-    title: "Competing reactions under coupled electric-field and interface effects",
-    description:
-      "How external fields, partial solvation, and ion-pair separation reshape reaction thermodynamics, kinetics, and preferred pathways.",
-  },
-];
-
-export const researchProjects = [
-  {
-    topic: "Aqueous interfaces",
-    title: "Water self-ions at air–water and oil–water interfaces",
-    zhTitle: "空气-水与油-水界面的水自解离离子",
-    description: "Deep-potential models, enhanced sampling, trajectories, and analysis tools.",
-    zhDescription: "深度势能模型、增强采样、轨迹数据和分析工具。",
-    href: "https://github.com/Zhang-pchao/OilWaterInterface",
-  },
-  {
-    topic: "Nanobubbles",
-    title: "Ion-regulated nitrogen nanobubble dynamics",
-    zhTitle: "离子调控氮气纳米气泡动力学",
-    description:
-      "Simulation inputs and analysis for acidic, neutral, alkaline, and saline environments, including bulk nanobubble coarsening and Ostwald ripening.",
-    zhDescription:
-      "覆盖酸性、中性、碱性和盐溶液环境，以及体相纳米气泡粗化与 Ostwald 熟化的模拟输入和分析。",
-    href: "https://github.com/Zhang-pchao/N2BubbleIon",
-  },
-  {
-    topic: "Reactive chemistry",
-    title: "Glycine tautomerism in water and electric fields",
-    zhTitle: "水和电场中的甘氨酸互变异构",
-    description: "Voronoi collective variables, trained models, and free-energy workflows.",
-    zhDescription: "Voronoi 集体变量、训练模型和自由能计算工作流。",
-    href: "https://github.com/Zhang-pchao/research/tree/main/GlycineEfield",
-  },
-  {
-    topic: "Solid–water interfaces",
-    title: "Nanobubble evolution near anatase (101)",
-    zhTitle: "锐钛矿 (101)-水界面附近的纳米气泡演化",
-    description: "OPES-DPMD inputs and analysis across interfacial ionic microenvironments.",
-    zhDescription: "不同界面离子微环境下的 OPES-DPMD 输入与分析。",
-    href: "https://github.com/Zhang-pchao/research/tree/main/OPES-DPMD-Bubble-TiO2",
+    title: "Which path does a proton take in solvated glycine?",
+    zhTitle: "水溶液中的甘氨酸通过哪些路径转移质子？",
+    description: "A proton can transfer within glycine or through water. We use deep-potential molecular dynamics and enhanced sampling to distinguish these pathways and study how electric fields and interfaces change their competition.",
+    zhDescription: "质子可以在甘氨酸分子内转移，也可以经水分子传递。我们用深度势能分子动力学和增强采样区分这些路径，并考察电场和界面如何改变它们之间的竞争。",
+    doi: "10.1021/acs.jctc.5c00705",
+    movie: "glycine",
   },
 ];
 
@@ -1375,73 +1233,61 @@ export const outreachLinks = [
     title: "Ion-modulated Ostwald ripening of nitrogen nanobubble pairs",
     zhTitle: "离子调控氮气纳米气泡对的 Ostwald 熟化",
     href: "https://zhuanlan.zhihu.com/p/2063315948661108791",
-    description:
-      "Zhihu note introducing the JACS study of ion-modulated Ostwald ripening in nitrogen nanobubble pairs, including the rate order acidic > alkaline ≈ pure water > saline and the interfacial role of ion hydration and hydrogen-bond restructuring.",
-    zhDescription:
-      "知乎文章：介绍离子如何通过重排界面水、改变氢键网络和形成特定离子水合结构，调控氮气纳米气泡对的 Ostwald 熟化；熟化速率为酸性溶液 > 碱性溶液 ≈ 纯水 > 盐溶液，并指出 NaCl 界面离子水合结构形成阻碍气体迁移的微观屏障。",
+    platform: "Zhihu", zhPlatform: "知乎",
   },
   {
     title: "DeePMD study of nitrogen nanobubble dynamics",
     zhTitle: "DeePMD 探究体相氮气纳米气泡演化",
     href: "https://mp.weixin.qq.com/s/ZiB_C1laE76r4SwGh6_hHQ",
-    description: "WeChat feature on the JACS work using DeePMD to study ion-regulated nitrogen nanobubble dynamics.",
-    zhDescription: "微信推送：介绍 JACS 工作中如何用 DeePMD 研究离子调控的体相氮气纳米气泡动态演化。",
+    platform: "WeChat", zhPlatform: "微信",
   },
   {
     title: "DeePKS and ABACUS study of proton transfer in solution",
     zhTitle: "DeePKS+ABACUS 研究溶液中的质子转移",
     href: "https://mp.weixin.qq.com/s/qIgB2yBWz_ABVNwwTsz4SQ",
-    description: "WeChat feature on combining deep-potential models, DeePKS, and ABACUS for proton-transfer simulations in solution.",
-    zhDescription: "微信推送：介绍深度势能模型、DeePKS 和 ABACUS 结合研究溶液中质子转移过程。",
+    platform: "WeChat", zhPlatform: "微信",
   },
   {
     title: "Electric-field and interface effects on competitive reactions",
     zhTitle: "电场与界面对竞争反应机制的调控",
     href: "https://www.cce.tsinghua.edu.cn/info/1012/4070.htm",
-    description: "Tsinghua CCE research news on deep-potential simulations of solvated glycine under electric-field and interface effects.",
-    zhDescription: "清华大学燃烧能源中心报道：通过深度势能分子动力学研究电场和界面对溶液中甘氨酸竞争反应机制的影响。",
+    platform: "Tsinghua CCE", zhPlatform: "清华大学燃烧能源中心",
   },
   {
     title: "Video report: glycine tautomerism in solution",
     zhTitle: "报告视频：溶液中甘氨酸互变异构",
     href: "https://www.bilibili.com/video/BV1D2b5zEEYx/",
-    description: "Bilibili video report on electric-field and interface modulation of glycine tautomerism in solution.",
-    zhDescription: "Bilibili 报告视频：电场与界面调控溶液中甘氨酸互变异构反应。",
+    platform: "Bilibili", zhPlatform: "哔哩哔哩",
   },
   {
     title: "Interface and ion environments control TiO₂-water nanobubbles",
     zhTitle: "界面与离子环境共同控制 TiO₂–水体系中的纳米气泡",
     href: "https://zhuanlan.zhihu.com/p/2032423240954541351",
-    description: "Zhihu note on how surface chemistry, ion distributions, and interfacial charge jointly control nanobubble stability in TiO₂-water systems.",
-    zhDescription: "知乎笔记：说明 TiO₂–水体系中表面化学改变离子环境，离子分布决定界面电荷，界面电荷进一步控制纳米气泡稳定性。",
+    platform: "Zhihu", zhPlatform: "知乎",
   },
   {
     title: "Acidity and basicity of the air-water interface",
     zhTitle: "空气-水界面是中性、酸性，还是碱性？",
     href: "https://zhuanlan.zhihu.com/p/695737327",
-    description: "Zhihu note explaining the long-standing debate on water self-ion preferences at the air-water interface.",
-    zhDescription: "知乎笔记：解释水自离子界面偏好的长期争议，提出 H₃O⁺ 与 OH⁻ 在不同深度和浓度形成双分子层分布。",
+    platform: "Zhihu", zhPlatform: "知乎",
   },
   {
     title: "Water self-ion preferences at air-water and oil-water interfaces",
     zhTitle: "增强采样 DPMD 揭示空气（油）-水界面水自离子的倾向",
     href: "https://zhuanlan.zhihu.com/p/20844844357",
-    description: "Zhihu note comparing self-ion distributions at air-water and oil-water interfaces from enhanced-sampling DPMD.",
-    zhDescription: "知乎笔记：比较空气-水和油-水界面的水自离子分布，说明油-水界面电荷分布与 OH⁻ 富集、H₃O⁺ 排斥之间的联系。",
+    platform: "Zhihu", zhPlatform: "知乎",
   },
   {
     title: "H⁺ and OH⁻ regulate nitrogen nanobubble dynamics",
     zhTitle: "H⁺ 和 OH⁻ 调控体相纳米气泡的动态演化",
     href: "https://zhuanlan.zhihu.com/p/705998273",
-    description: "Zhihu note on DPMD simulations and theoretical analysis of nitrogen nanobubbles under acidic and alkaline conditions.",
-    zhDescription: "知乎笔记：用 DPMD 模拟和理论分析说明酸性条件促进 N₂ 纳米气泡溶解，而碱性条件下 OH⁻ 富集可能减缓气泡溶解。",
+    platform: "Zhihu", zhPlatform: "知乎",
   },
   {
     title: "DPMD and enhanced sampling for glycine proton transfer",
     zhTitle: "DPMD+增强采样：溶液中甘氨酸异构化与质子转移",
     href: "https://zhuanlan.zhihu.com/p/695839138",
-    description: "Zhihu note on glycine isomerization and proton-transfer simulations with DPMD and enhanced sampling.",
-    zhDescription: "知乎笔记：介绍甘氨酸从中性形式转变为两性离子形式的三条路径，包括分子内质子转移以及 H₃O⁺/OH⁻ 参与的分子间质子转移。",
+    platform: "Zhihu", zhPlatform: "知乎",
   },
 ];
 
@@ -1562,7 +1408,6 @@ export const publications = [
     pdf: "/papers/jacs-2024-nanobubble-ions.pdf",
     code: "https://github.com/Zhang-pchao/N2BubbleIon",
     toc: "/assets/toc/jacs-2024-nanobubble-ions.webp",
-    featured: true,
   },
   {
     year: "2024",

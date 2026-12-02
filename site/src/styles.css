@@ -31,7 +31,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body,
 button,
 a {
   font: inherit;
@@ -1537,4 +1536,63 @@ pre {
   .guide-table {
     min-width: 620px;
   }
+}
+
+/* Keep identity, research questions and sources distinct at every width. */
+:lang(zh-CN) body {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.7;
+}
+:lang(zh-CN) :is(h1, h2, h3, .site-identity) {
+  font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+}
+.profile-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-areas: "identity portrait" "summary portrait";
+  gap: 12px 40px;
+  padding: 36px 0 30px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.profile-lead header { grid-area: identity; align-self: end; }
+.profile-lead h1 { margin-bottom: 5px; }
+.profile-lead header p { margin: 0; color: var(--muted); }
+.profile-lead header span { display: block; }
+.profile-summary { grid-area: summary; align-self: start; max-width: 66ch; }
+.profile-summary p { margin-bottom: 12px; }
+.profile-original {
+  grid-area: portrait;
+  width: 150px;
+  height: 185px;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--line);
+}
+.index-links, .footer-inner { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.index-links { padding: 0 0 24px; }
+.reading-item { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.reading-item:first-child { padding-top: 0; }
+.reading-item h2 { margin-bottom: 8px; }
+.reading-item > p { max-width: 70ch; margin-bottom: 10px; }
+.reading-index > a { display: inline-block; margin-top: 20px; }
+.topic-movies { margin-top: 14px; }
+.topic-movies summary, .media-archive summary { cursor: pointer; color: var(--link); }
+.topic-movies[open] > p { margin-top: 12px; }
+.media-archive { padding: 24px 0; border-top: 1px solid var(--line); }
+.media-archive ul { padding-inline-start: 20px; }
+.media-archive li { margin: 8px 0; }
+.media-archive li span { display: inline-block; margin-inline-start: 10px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 600px) {
+  .profile-lead {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    grid-template-areas: "identity portrait" "summary summary";
+    gap: 16px;
+    padding: 24px 0;
+  }
+  .profile-lead header { align-self: center; }
+  .profile-original { width: 84px; height: 105px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

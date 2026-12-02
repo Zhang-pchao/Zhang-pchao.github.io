@@ -4,16 +4,18 @@ A bilingual personal academic website with a compact, information-first layout.
 
 ## Site structure
 
-- `/` — concise biography, research interests, and selected publications
-- `/research` — research themes and computational archives
+- `/` — short profile, selected publications, and links to research and code
+- `/research` — scientific questions, linked papers, and on-demand Supporting Information movies
 - `/publications` — papers and patents, with DOI, PDF, code/data, preprint links, and graphical abstracts
 - `/cv` — education, appointments, visiting research, academic exchange, and honors
 - `/notes` — case-based research field notes connected to papers, code, and simulation systems
 - `/code` — research software, featured tutorials, and paper-specific source archives
 - `/code/reactive-voronoi` — PLUMED installation, a CPU/CUDA quick start, and three Reactive Soft-Voronoi applications
 - `/code/dpgen2-cv-filter` — model-deviation plus PLUMED-CV candidate selection in DPGEN2
-- `/resources` — tutorials and recommended learning resources
+- `/resources` — tutorials, learning resources, and a collapsed media archive
 - `/contact` — affiliation, email, academic profiles, and social links
+
+Field Notes and Resources remain available from the footer at their original URLs.
 
 ## Local development
 
