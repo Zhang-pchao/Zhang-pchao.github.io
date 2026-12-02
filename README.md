@@ -4,7 +4,7 @@ A bilingual personal academic website with a compact, information-first layout.
 
 ## Site structure
 
-- `/` — profile, selected papers, resource links, and six on-demand Supporting Information movies
+- `/` — profile, six muted looping Supporting Information movies, selected papers, and resource links. With reduced motion enabled, movies wait for manual playback.
 - `/research` — scientific questions with links to papers and the corresponding homepage movies
 - `/publications` — papers and patents, with DOI, PDF, code/data, preprint links, and graphical abstracts
 - `/cv` — education, appointments, visiting research, academic exchange, and honors

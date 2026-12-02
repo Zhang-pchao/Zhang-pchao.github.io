@@ -637,7 +637,7 @@ function PublicationEntry({ publication, copy, language = "en", compact = false 
   );
 }
 
-function ResearchMovies({ group, language }) {
+function ResearchMovies({ group, language, reduceMotion }) {
   return (
     <section className="movie-group" id={`movies-${group.key}`}>
       <h3>{group.title[language]}</h3>
@@ -645,7 +645,15 @@ function ResearchMovies({ group, language }) {
       <div className="movie-grid">
         {group.videos.map((movie) => (
           <figure key={movie.src} className="movie-card">
-            <video src={movie.src} poster={movie.src.replace(/\.mp4$/, ".webp")} muted playsInline controls preload="none" aria-label={movie.title[language]} />
+            <video
+              key={reduceMotion ? "manual" : "preview"}
+              src={movie.src}
+              poster={movie.src.replace(/\.mp4$/, ".webp")}
+              muted playsInline controls
+              autoPlay={!reduceMotion} loop={!reduceMotion}
+              preload={reduceMotion ? "none" : "metadata"}
+              aria-label={movie.title[language]}
+            />
             <figcaption>{movie.title[language]}</figcaption>
           </figure>
         ))}
@@ -656,6 +664,14 @@ function ResearchMovies({ group, language }) {
 
 function HomePage({ copy, language }) {
   const zh = language === "zh";
+  const [motionPreference] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)"));
+  const [reduceMotion, setReduceMotion] = useState(() => motionPreference.matches);
+  useEffect(() => {
+    const update = () => setReduceMotion(motionPreference.matches);
+    motionPreference.addEventListener("change", update);
+    update();
+    return () => motionPreference.removeEventListener("change", update);
+  }, [motionPreference]);
   return (
     <main className="section-shell">
       <section className="profile-lead">
@@ -673,6 +689,12 @@ function HomePage({ copy, language }) {
           </div>
         </div>
       </section>
+      <section className="content-section home-movies" aria-labelledby="movie-heading">
+        <h2 id="movie-heading">{zh ? "模拟视频" : "Simulation movies"}</h2>
+        <div className="movie-groups">
+          {movieGroups.map((group) => <ResearchMovies key={group.key} group={group} language={language} reduceMotion={reduceMotion} />)}
+        </div>
+      </section>
       <section className="content-section">
         <div className="section-heading">
           <h2>{copy.home.selectedPublications}</h2>
@@ -687,12 +709,6 @@ function HomePage({ copy, language }) {
         <Link to="/code">{zh ? "科研代码与使用指南" : "Research code and guides"}</Link>
         <Link to="/resources">{zh ? "教程与常用网站" : "Tutorials and useful websites"}</Link>
       </nav>
-      <section className="content-section home-movies" aria-labelledby="movie-heading">
-        <h2 id="movie-heading">{zh ? "模拟视频" : "Simulation movies"}</h2>
-        <div className="movie-groups">
-          {movieGroups.map((group) => <ResearchMovies key={group.key} group={group} language={language} />)}
-        </div>
-      </section>
     </main>
   );
 }
