@@ -1576,9 +1576,12 @@ pre {
 .reading-item h2 { margin-bottom: 8px; }
 .reading-item > p { max-width: 70ch; margin-bottom: 10px; }
 .reading-index > a { display: inline-block; margin-top: 20px; }
-.topic-movies { margin-top: 14px; }
-.topic-movies summary, .media-archive summary { cursor: pointer; color: var(--link); }
-.topic-movies[open] > p { margin-top: 12px; }
+.home-movies { border-top: 1px solid var(--line); }
+.home-movies .movie-card video { display: block; aspect-ratio: 360 / 348; }
+.topic-film-link { margin-inline-start: 1.25rem; }
+.resource-index { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0 0 18px; }
+.guide-shortcuts { margin-bottom: 14px; }
+.media-archive summary { cursor: pointer; color: var(--link); }
 .media-archive { padding: 24px 0; border-top: 1px solid var(--line); }
 .media-archive ul { padding-inline-start: 20px; }
 .media-archive li { margin: 8px 0; }

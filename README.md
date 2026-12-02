@@ -4,8 +4,8 @@ A bilingual personal academic website with a compact, information-first layout.
 
 ## Site structure
 
-- `/` — short profile, selected publications, and links to research and code
-- `/research` — scientific questions, linked papers, and on-demand Supporting Information movies
+- `/` — profile, selected papers, resource links, and six on-demand Supporting Information movies
+- `/research` — scientific questions with links to papers and the corresponding homepage movies
 - `/publications` — papers and patents, with DOI, PDF, code/data, preprint links, and graphical abstracts
 - `/cv` — education, appointments, visiting research, academic exchange, and honors
 - `/notes` — case-based research field notes connected to papers, code, and simulation systems
@@ -15,7 +15,10 @@ A bilingual personal academic website with a compact, information-first layout.
 - `/resources` — tutorials, learning resources, and a collapsed media archive
 - `/contact` — affiliation, email, academic profiles, and social links
 
-Field Notes and Resources remain available from the footer at their original URLs.
+Resources is available from the main navigation. Its section links are
+`/resources/#tutorials`, `/resources/#websites`, and `/resources/#outreach`.
+The last link opens the media archive directly. Field Notes remains in the footer.
+Movie posters in `assets/videos/` are frames from the matching MP4s (at 1 s).
 
 ## Local development
 

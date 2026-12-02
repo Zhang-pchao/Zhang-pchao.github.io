@@ -119,6 +119,7 @@ const COPY = {
       ["/publications", "Publications"],
       ["/cv", "CV"],
       ["/code", "Code"],
+      ["/resources", "Resources"],
       ["/contact", "Contact"],
     ],
     header: {
@@ -141,7 +142,7 @@ const COPY = {
         "Postdoctoral Fellow",
         "Center for Combustion Energy, Tsinghua University",
       ],
-      bio: "I use molecular simulations to study ions at aqueous interfaces, nitrogen nanobubbles, and proton transfer. I am interested in how the local solvent environment changes bubble stability and reaction pathways.",
+      bio: "I use molecular simulations to study ions at aqueous interfaces, nitrogen nanobubbles, and proton transfer. My interests include how the local solvent environment changes bubble stability and reaction pathways. I also develop collective variables for enhanced sampling and use them to select training configurations for machine-learned potentials.",
       academicProfiles: "Academic profiles",
       selectedPublications: "Selected Publications",
       fullList: "Full list",
@@ -290,6 +291,7 @@ const COPY = {
       ["/publications", "论文"],
       ["/cv", "简历"],
       ["/code", "代码"],
+      ["/resources", "教程与资源"],
       ["/contact", "联系"],
     ],
     header: {
@@ -309,7 +311,7 @@ const COPY = {
     home: {
       name: "章鹏超",
       position: ["博士后", "清华大学燃烧能源中心"],
-      bio: "我用分子模拟研究水界面的离子、氮气纳米气泡和质子转移，关注局部溶剂环境如何改变气泡的稳定性与化学反应路径。",
+      bio: "我用分子模拟研究水界面的离子、氮气纳米气泡和质子转移，关注局部溶剂环境如何改变气泡的稳定性与反应路径。我也为增强采样开发集体变量，并把这些方法用于筛选训练机器学习势能模型所需的构型。",
       academicProfiles: "学术主页",
       selectedPublications: "代表论文",
       fullList: "完整列表",
@@ -354,7 +356,7 @@ const COPY = {
       talk2Text: "离子微环境调控微纳米气泡演化的分子机制。",
     },
     resources: {
-      title: "资源",
+      title: "教程与资源",
       tutorials: "教程",
       recommended: "推荐学习资源",
       notes: "研究札记",
@@ -437,11 +439,17 @@ const COPY = {
 };
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target.scrollIntoView({ behavior: "instant" });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, [pathname]);
+  }, [pathname, hash, key]);
 
   return null;
 }
@@ -450,7 +458,7 @@ function DocumentTitle({ copy }) {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = copy.pageTitles[pathname] || copy.pageTitles["/"];
+    document.title = copy.pageTitles[pathname.replace(/\/$/, "") || "/"] || copy.pageTitles["/"];
   }, [copy, pathname]);
 
   return null;
@@ -630,20 +638,19 @@ function PublicationEntry({ publication, copy, language = "en", compact = false 
 }
 
 function ResearchMovies({ group, language }) {
-  if (!group) return null;
   return (
-    <details className="movie-group topic-movies">
-      <summary>{language === "zh" ? "支持信息视频" : "Supporting Information videos"} · {group.title[language]}</summary>
+    <section className="movie-group" id={`movies-${group.key}`}>
+      <h3>{group.title[language]}</h3>
       <p>{group.source[language]} <ExternalLink href={group.sourceHref}>DOI</ExternalLink></p>
       <div className="movie-grid">
         {group.videos.map((movie) => (
           <figure key={movie.src} className="movie-card">
-            <video src={movie.src} muted playsInline controls preload="none" aria-label={movie.title[language]} />
+            <video src={movie.src} poster={movie.src.replace(/\.mp4$/, ".webp")} muted playsInline controls preload="none" aria-label={movie.title[language]} />
             <figcaption>{movie.title[language]}</figcaption>
           </figure>
         ))}
       </div>
-    </details>
+    </section>
   );
 }
 
@@ -676,9 +683,16 @@ function HomePage({ copy, language }) {
         ))}
       </section>
       <nav className="index-links" aria-label={zh ? "继续阅读" : "Explore"}>
-        <Link to="/research">{zh ? "研究问题与模拟视频" : "Research questions and simulation movies"} →</Link>
-        <Link to="/code">{zh ? "科研代码与使用指南" : "Research code and practical guides"} →</Link>
+        <Link to="/research">{zh ? "研究问题" : "Research questions"}</Link>
+        <Link to="/code">{zh ? "科研代码与使用指南" : "Research code and guides"}</Link>
+        <Link to="/resources">{zh ? "教程与常用网站" : "Tutorials and useful websites"}</Link>
       </nav>
+      <section className="content-section home-movies" aria-labelledby="movie-heading">
+        <h2 id="movie-heading">{zh ? "模拟视频" : "Simulation movies"}</h2>
+        <div className="movie-groups">
+          {movieGroups.map((group) => <ResearchMovies key={group.key} group={group} language={language} />)}
+        </div>
+      </section>
     </main>
   );
 }
@@ -694,7 +708,11 @@ function ResearchPage({ copy, language }) {
             <h2>{localized(topic, "Title", language)}</h2>
             <p>{localized(topic, "Description", language)}</p>
             <ExternalLink href={`https://doi.org/${topic.doi}`}>{zh ? "相关论文" : "Related paper"}</ExternalLink>
-            <ResearchMovies group={movieGroups.find((group) => group.key === topic.movie)} language={language} />
+            {topic.movie && (
+              <Link className="topic-film-link" to={`/#movies-${topic.movie}`}>
+                {zh ? "查看模拟视频" : "Watch the simulations"}
+              </Link>
+            )}
           </section>
         ))}
         <Link to="/notes">{zh ? "研究札记：模拟中的方法判断" : "Field notes: decisions behind the simulations"} →</Link>
@@ -1517,12 +1535,22 @@ function Dpgen2CvFilterPage({ copy, language }) {
 }
 
 function ResourcesPage({ copy, language }) {
+  const zh = language === "zh";
   return (
     <main>
       <PageTitle>{copy.resources.title}</PageTitle>
       <div className="section-shell page-content">
-        <section className="content-section first">
+        <nav className="resource-index" aria-label={zh ? "资源目录" : "Resource index"}>
+          <Link to="#tutorials">{copy.resources.tutorials}</Link>
+          <Link to="#websites">{zh ? "常用网站" : "Useful websites"}</Link>
+          <Link to="#outreach">{zh ? "报道与推送" : "Media & outreach"}</Link>
+        </nav>
+        <section id="tutorials" className="content-section first">
           <h2>{copy.resources.tutorials}</h2>
+          <div className="inline-links guide-shortcuts">
+            <Link to="/code/reactive-voronoi">{zh ? "Reactive Soft-Voronoi CV 指南" : "Reactive Soft-Voronoi CV guide"}</Link>
+            <Link to="/code/dpgen2-cv-filter">{zh ? "DPGEN2 构型筛选指南" : "DPGEN2 configuration selection guide"}</Link>
+          </div>
           <div className="resource-list">
             {tutorials.map((tutorial) => (
               <article key={tutorial.href}>
@@ -1537,7 +1565,7 @@ function ResourcesPage({ copy, language }) {
           </div>
         </section>
 
-        <section className="content-section">
+        <section id="websites" className="content-section">
           <h2>{copy.resources.recommended}</h2>
           <div className="resource-groups">
             {recommendedResourceGroups.map((group) => (
@@ -1560,8 +1588,8 @@ function ResourcesPage({ copy, language }) {
           </div>
         </section>
 
-        <details className="media-archive">
-          <summary>{language === "zh" ? "报道与延伸阅读" : "Media & Outreach"}</summary>
+        <details id="outreach" className="media-archive">
+          <summary>{zh ? "报道与推送：知乎、微信及其他平台" : "Media & outreach: Zhihu, WeChat and other platforms"}</summary>
           <ul>
             {outreachLinks.map((item) => (
               <li key={item.href}>
